@@ -296,20 +296,33 @@ in
       gh issue view "$@" | nvim -R - -c 'set ft=markdown buftype=nofile'
     }
 
-    # Ctrl-G: send the typed line to Claude Code (haiku, auto mode) as a chat
-    # message and stream the reply below it. Tool calls show as dim "· Bash
-    # ..." lines. One conversation per shell (resumed by session id);
-    # Ctrl-G on an empty line starts a new one. The line goes to history so
-    # Up recalls it.
-    _llm_chat() {
-      if [ -z "$READLINE_LINE" ]; then
+    # "? question" + Enter: chat with Claude Code (haiku, auto mode) instead
+    # of running the line; the reply streams below it. Tool calls show as dim
+    # "· Bash ..." lines. One conversation per shell (resumed by session id);
+    # a bare "?" starts a new one. The line goes to history so Up recalls it.
+    # Enter is a macro: _llm_enter runs first and rebinds \C-x\C-m to either
+    # accept-line (normal line) or a no-op (chat line) before readline reads
+    # that second key. Same trick atuin uses.
+    _llm_enter() {
+      if [[ $READLINE_LINE != '?'* ]]; then
+        bind '"\C-x\C-m": accept-line'
+        return
+      fi
+      bind '"\C-x\C-m": redraw-current-line'
+      local line=$READLINE_LINE q sess p
+      READLINE_LINE= READLINE_POINT=0
+      history -s "$line"
+      # bash wipes the visible line before running a bind -x widget, so
+      # reprint the prompt and the question to keep the chat readable.
+      p=''${PS1@P}
+      printf '%s%s\n' "''${p//[$'\001\002']/}" "$line"
+      q=''${line#?}
+      q=''${q#"''${q%%[! ]*}"}
+      if [ -z "$q" ]; then
         _llm_sid=
         printf '\e[2m· new chat\e[0m\n'
         return
       fi
-      local q=$READLINE_LINE sess
-      history -s "$q"
-      READLINE_LINE= READLINE_POINT=0
       if [ -n "$_llm_sid" ]; then
         sess=(--resume "$_llm_sid")
       else
@@ -329,17 +342,15 @@ in
             else empty end
         elif .type == "result" and .subtype != "success" then "\u001b[31m· \(.subtype)\u001b[0m\n"
         else empty end'
-      # bash wipes the visible line before running a bind -x widget, so
-      # reprint the prompt and the question to keep the chat readable.
-      local p=''${PS1@P}
-      printf '%s%s\n\e[2m· starting\e[0m\n' "''${p//[$'\001\002']/}" "$q"
+      printf '\e[2m· starting\e[0m\n'
       /run/current-system/sw/bin/claude -p --model haiku --permission-mode auto \
         "''${sess[@]}" --output-format stream-json --verbose --include-partial-messages \
         --append-system-prompt "You are chatting with the user in their bash terminal. Replies print as plain text: be concise, no markdown headers or tables. Recent shell history: $(history 6 | head -5 | cut -c8- | tr '\n' ';')" \
         "$q" 2>/dev/null | jq -j --unbuffered "$filter"
-      [ "''${PIPESTATUS[0]}" = 0 ] || printf '\e[31m· claude failed (Ctrl-G on empty line = new chat)\e[0m\n'
+      [ "''${PIPESTATUS[0]}" = 0 ] || printf '\e[31m· claude failed (bare ? = new chat)\e[0m\n'
     }
-    bind -x '"\C-g": _llm_chat'
+    bind -x '"\C-x\C-g": _llm_enter'
+    bind '"\C-m": "\C-x\C-g\C-x\C-m"'
   '';
 
   # Auto-enter a project's dev shell on cd (reads .envrc → `use flake`).
