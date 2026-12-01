@@ -296,22 +296,47 @@ in
       gh issue view "$@" | nvim -R - -c 'set ft=markdown buftype=nofile'
     }
 
-    # Ctrl-G: replace the typed English on the command line with a bash
-    # command from Claude Code (haiku, auto mode, so it can look around with
-    # tools first). Only fills the buffer; Enter still runs it. Haiku adds
-    # ``` fences despite the prompt, so strip them.
-    _llm_complete() {
-      [ -n "$READLINE_LINE" ] || return
-      local out
-      out=$(/run/current-system/sw/bin/claude -p --model haiku \
-        --permission-mode auto --no-session-persistence \
-        --append-system-prompt "You fill a bash command line. You may inspect the system with read-only tools (ls, cat, git status, --help, etc.) to get it right, but never modify anything. Your final reply must be only the single bash command for Linux (NixOS): no prose, no code fences. If no command fits, reply with one bash comment line starting with # that says why. Recent shell history: $(history 5 | cut -c8- | tr '\n' ';')" \
-        "$READLINE_LINE" 2>/dev/null | sed '/^```/d')
-      [ -n "$out" ] || return
-      READLINE_LINE=$out
-      READLINE_POINT=''${#READLINE_LINE}
+    # Ctrl-G: send the typed line to Claude Code (haiku, auto mode) as a chat
+    # message and stream the reply below it. Tool calls show as dim "· Bash
+    # ..." lines. One conversation per shell (resumed by session id);
+    # Ctrl-G on an empty line starts a new one. The line goes to history so
+    # Up recalls it.
+    _llm_chat() {
+      if [ -z "$READLINE_LINE" ]; then
+        _llm_sid=
+        printf '\e[2m· new chat\e[0m\n'
+        return
+      fi
+      local q=$READLINE_LINE sess
+      history -s "$q"
+      READLINE_LINE= READLINE_POINT=0
+      if [ -n "$_llm_sid" ]; then
+        sess=(--resume "$_llm_sid")
+      else
+        _llm_sid=$(cat /proc/sys/kernel/random/uuid)
+        sess=(--session-id "$_llm_sid")
+      fi
+      local filter='
+        if .type == "stream_event" then
+          if .event.type == "content_block_delta" and .event.delta.type == "text_delta" then .event.delta.text
+          elif .event.type == "content_block_start" and .event.content_block.type == "thinking" then "\u001b[2m· thinking\u001b[0m\n"
+          else empty end
+        elif .type == "assistant" then
+          .message.content[]
+          | if .type == "tool_use" then
+              "\u001b[2m· \(.name) \((.input.command // .input.file_path // .input.pattern // .input.url // .input.query // "") | tostring | gsub("\n"; " ") | .[0:100])\u001b[0m\n"
+            elif .type == "text" then "\n"
+            else empty end
+        elif .type == "result" and .subtype != "success" then "\u001b[31m· \(.subtype)\u001b[0m\n"
+        else empty end'
+      printf '\n\e[2m· starting\e[0m\n'
+      /run/current-system/sw/bin/claude -p --model haiku --permission-mode auto \
+        "''${sess[@]}" --output-format stream-json --verbose --include-partial-messages \
+        --append-system-prompt "You are chatting with the user in their bash terminal. Replies print as plain text: be concise, no markdown headers or tables. Recent shell history: $(history 6 | head -5 | cut -c8- | tr '\n' ';')" \
+        "$q" 2>/dev/null | jq -j --unbuffered "$filter"
+      [ "''${PIPESTATUS[0]}" = 0 ] || printf '\e[31m· claude failed (Ctrl-G on empty line = new chat)\e[0m\n'
     }
-    bind -x '"\C-g": _llm_complete'
+    bind -x '"\C-g": _llm_chat'
   '';
 
   # Auto-enter a project's dev shell on cd (reads .envrc → `use flake`).
