@@ -313,14 +313,16 @@ in
       READLINE_LINE= READLINE_POINT=0
       history -s "$line"
       # bash wipes the visible line before running a bind -x widget, so
-      # reprint the prompt and the question to keep the chat readable.
+      # reprint the prompt and the question to keep the chat readable. The
+      # wipe only clears the prompt's last line, so reprint just that line.
       p=''${PS1@P}
+      p=''${p##*$'\n'}
       printf '%s%s\n' "''${p//[$'\001\002']/}" "$line"
       q=''${line#?}
       q=''${q#"''${q%%[! ]*}"}
       if [ -z "$q" ]; then
         _llm_sid=
-        printf '\e[2m· new chat\e[0m\n'
+        printf '\e[2m· new chat\e[0m\n\n'
         return
       fi
       if [ -n "$_llm_sid" ]; then
@@ -348,6 +350,7 @@ in
         --append-system-prompt "You are chatting with the user in their bash terminal. Replies print as plain text: be concise, no markdown headers or tables. Recent shell history: $(history 6 | head -5 | cut -c8- | tr '\n' ';')" \
         "$q" 2>/dev/null | jq -j --unbuffered "$filter"
       [ "''${PIPESTATUS[0]}" = 0 ] || printf '\e[31m· claude failed (bare ? = new chat)\e[0m\n'
+      echo # blank line before the next prompt, like PS1 gives normal commands
     }
     bind -x '"\C-x\C-g": _llm_enter'
     bind '"\C-m": "\C-x\C-g\C-x\C-m"'
