@@ -297,14 +297,15 @@ in
     }
 
     # Ctrl-G: replace the typed English on the command line with a bash
-    # command from Claude (haiku, no tools). Only fills the buffer; Enter
-    # still runs it. Haiku adds ``` fences despite the prompt, so strip them.
+    # command from Claude Code (haiku, auto mode, so it can look around with
+    # tools first). Only fills the buffer; Enter still runs it. Haiku adds
+    # ``` fences despite the prompt, so strip them.
     _llm_complete() {
       [ -n "$READLINE_LINE" ] || return
       local out
       out=$(/run/current-system/sw/bin/claude -p --model haiku \
-        --no-session-persistence --tools "" \
-        --system-prompt "Output a single bash command for Linux (NixOS). No prose, no code fences. cwd: $PWD. Recent history: $(history 5 | cut -c8- | tr '\n' ';')" \
+        --permission-mode auto --no-session-persistence \
+        --append-system-prompt "You fill a bash command line. You may inspect the system with read-only tools (ls, cat, git status, --help, etc.) to get it right, but never modify anything. Your final reply must be only the single bash command for Linux (NixOS): no prose, no code fences. If no command fits, reply with one bash comment line starting with # that says why. Recent shell history: $(history 5 | cut -c8- | tr '\n' ';')" \
         "$READLINE_LINE" 2>/dev/null | sed '/^```/d')
       [ -n "$out" ] || return
       READLINE_LINE=$out
