@@ -329,7 +329,10 @@ in
             else empty end
         elif .type == "result" and .subtype != "success" then "\u001b[31m· \(.subtype)\u001b[0m\n"
         else empty end'
-      printf '\n\e[2m· starting\e[0m\n'
+      # bash wipes the visible line before running a bind -x widget, so
+      # reprint the prompt and the question to keep the chat readable.
+      local p=''${PS1@P}
+      printf '%s%s\n\e[2m· starting\e[0m\n' "''${p//[$'\001\002']/}" "$q"
       /run/current-system/sw/bin/claude -p --model haiku --permission-mode auto \
         "''${sess[@]}" --output-format stream-json --verbose --include-partial-messages \
         --append-system-prompt "You are chatting with the user in their bash terminal. Replies print as plain text: be concise, no markdown headers or tables. Recent shell history: $(history 6 | head -5 | cut -c8- | tr '\n' ';')" \
