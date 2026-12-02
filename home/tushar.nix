@@ -256,6 +256,7 @@ in
     c = "claude --permission-mode auto";
     cw = "claude --permission-mode auto --worktree";
     o = "omp";
+    oc = "opencode";
     ponder = "~/.claude/skills/ponder/scripts/ponder.sh";
     yazi = "y"; # the y wrapper cds into yazi's last directory on exit
     "..." = "cd ../..";
@@ -372,6 +373,26 @@ in
     }
     bind -x '"\C-x\C-g": _llm_enter'
     bind '"\C-m": "\C-x\C-g\C-x\C-m"'
+
+    # ocw [name]: opencode in a fresh git worktree, like `cw` for Claude.
+    # Worktree lives outside the repo (no untracked noise) on branch oc/<name>
+    # off HEAD. On exit it is removed if nothing changed; kept otherwise.
+    ocw() {
+      local top name dir base
+      top=$(git rev-parse --show-toplevel) || return
+      name=''${1:-$(date +%m%d-%H%M%S)}
+      dir=$HOME/.local/share/oc-worktrees/$(basename "$top")/$name
+      base=$(git -C "$top" rev-parse HEAD) || return
+      git -C "$top" worktree add -b "oc/$name" "$dir" HEAD || return
+      (cd "$dir" && opencode)
+      if [ -z "$(git -C "$dir" status --porcelain)" ] &&
+         [ "$(git -C "$dir" rev-parse HEAD)" = "$base" ]; then
+        git -C "$top" worktree remove "$dir" && git -C "$top" branch -D "oc/$name" >/dev/null
+        printf '\e[2m· worktree removed (no changes)\e[0m\n'
+      else
+        printf '\e[2m· worktree kept: %s (branch oc/%s)\e[0m\n' "$dir" "$name"
+      fi
+    }
   '';
 
   # Auto-enter a project's dev shell on cd (reads .envrc → `use flake`).
