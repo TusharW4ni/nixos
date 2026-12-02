@@ -202,7 +202,26 @@ in
   # the binary, so no self-update. Log in with `opencode auth login`.
   programs.opencode = {
     enable = true;
-    settings.autoupdate = false;
+    settings = {
+      autoupdate = false;
+      # Amazon Ergo-1.0 on Bedrock (parone-personal account). The API key lives in
+      # ~/.local/share/opencode/auth.json under "bedrock-runtime"; it expires 2027-03-02.
+      provider.bedrock-runtime = {
+        npm = "@ai-sdk/openai-compatible";
+        name = "Amazon Bedrock";
+        options.baseURL = "https://bedrock-runtime.us-east-2.amazonaws.com/openai/v1";
+        # Each request reserves its full output limit against the account quota.
+        models."global.amazon.ergo-1.0" = {
+          name = "Ergo 1.0";
+          limit = {
+            context = 1048568;
+            output = 32768;
+          };
+          options.reasoningEffort = "medium";
+        };
+      };
+      model = "bedrock-runtime/global.amazon.ergo-1.0";
+    };
     tui.theme = "system";
   };
 
