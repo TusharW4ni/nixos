@@ -197,15 +197,13 @@ in
 
   programs.lazygit.enable = true;
 
-  # OpenCode TUI coding agent. Writes ~/.config/opencode/opencode.json.
+  # OpenCode TUI coding agent. Writes ~/.config/opencode/{opencode,tui}.json.
   # "system" theme uses the terminal's own (pure black) background; nix owns
   # the binary, so no self-update. Log in with `opencode auth login`.
   programs.opencode = {
     enable = true;
-    settings = {
-      theme = "system";
-      autoupdate = false;
-    };
+    settings.autoupdate = false;
+    tui.theme = "system";
   };
 
   # Hex local voice dictation (github:anomalyco/hex). The module installs the
