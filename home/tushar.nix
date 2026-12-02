@@ -217,7 +217,10 @@ in
             context = 1048568;
             output = 32768;
           };
-          options.reasoningEffort = "medium";
+          # Cycle in the TUI with the variant_cycle keybind (ctrl+t).
+          variants = lib.genAttrs [ "low" "medium" "high" "xhigh" "max" ] (e: {
+            reasoningEffort = e;
+          });
         };
       };
       model = "bedrock-runtime/global.amazon.ergo-1.0";
