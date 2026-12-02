@@ -197,6 +197,17 @@ in
 
   programs.lazygit.enable = true;
 
+  # OpenCode TUI coding agent. Writes ~/.config/opencode/opencode.json.
+  # "system" theme uses the terminal's own (pure black) background; nix owns
+  # the binary, so no self-update. Log in with `opencode auth login`.
+  programs.opencode = {
+    enable = true;
+    settings = {
+      theme = "system";
+      autoupdate = false;
+    };
+  };
+
   # Hex local voice dictation (github:anomalyco/hex). The module installs the
   # package and runs `hex service` as a systemd user service bound to
   # graphical-session.target (active under both Hyprland and Plasma here).
@@ -299,7 +310,7 @@ in
     # "? question" + Enter: chat with Claude Code (haiku, auto mode) instead
     # of running the line; the reply streams below it. Tool calls show as dim
     # "· Bash ..." lines. One conversation per shell (resumed by session id);
-    # a bare "?" starts a new one. The line goes to history so Up recalls it.
+    # a bare "?" starts a new one, "?/model <name>" switches model. The line goes to history so Up recalls it.
     # Enter is a macro: _llm_enter runs first and rebinds \C-x\C-m to either
     # accept-line (normal line) or a no-op (chat line) before readline reads
     # that second key. Same trick atuin uses.
@@ -325,6 +336,15 @@ in
         printf '\e[2m· new chat\e[0m\n\n'
         return
       fi
+      # "?/model opus" switches this shell's model (any claude --model value);
+      # bare "?/model" shows the current one. Mid-chat switches keep context.
+      if [[ $q == /model* ]]; then
+        q=''${q#/model}
+        q=''${q// /}
+        [ -n "$q" ] && _llm_model=$q
+        printf '\e[2m· model: %s\e[0m\n\n' "''${_llm_model:-haiku}"
+        return
+      fi
       if [ -n "$_llm_sid" ]; then
         sess=(--resume "$_llm_sid")
       else
@@ -344,8 +364,8 @@ in
             else empty end
         elif .type == "result" and .subtype != "success" then "\u001b[31m· \(.subtype)\u001b[0m\n"
         else empty end'
-      printf '\e[2m· starting\e[0m\n'
-      /run/current-system/sw/bin/claude -p --model haiku --permission-mode auto \
+      printf '\e[2m· starting (%s)\e[0m\n' "''${_llm_model:-haiku}"
+      /run/current-system/sw/bin/claude -p --model "''${_llm_model:-haiku}" --permission-mode auto \
         "''${sess[@]}" --output-format stream-json --verbose --include-partial-messages \
         --append-system-prompt "You are chatting with the user in their bash terminal. Replies print as plain text: be concise, no markdown headers or tables. Recent shell history: $(history 6 | head -5 | cut -c8- | tr '\n' ';')" \
         "$q" 2>/dev/null | jq -j --unbuffered "$filter"
