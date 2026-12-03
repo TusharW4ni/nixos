@@ -37,6 +37,9 @@
     # so `ns -u nixpkgs-claude` bumps Claude Code without touching the rest
     # of the system.
     nixpkgs-claude.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Same idea for Discord: its client refuses to start once outdated, so
+    # `ns -u nixpkgs-discord` bumps it alone.
+    nixpkgs-discord.url = "github:NixOS/nixpkgs/nixos-unstable";
     hex = {
       url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,6 +54,10 @@
         system = prev.stdenv.hostPlatform.system;
         config.allowUnfree = true;
       }).claude-code;
+      discord = (import inputs.nixpkgs-discord {
+        system = prev.stdenv.hostPlatform.system;
+        config.allowUnfree = true;
+      }).discord;
     };
   in {
     nixosConfigurations.nixos-vivobook = nixpkgs.lib.nixosSystem {
