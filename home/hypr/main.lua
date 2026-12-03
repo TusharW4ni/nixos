@@ -263,20 +263,20 @@ local function leave_mode()
   bind("Escape", hl.dsp.submap("reset"), "Leave mode")
   bind("Return", hl.dsp.submap("reset"), "Leave mode")
 end
--- Double-tap Super (either side) enters window mode: a release arms a 300ms
--- timer, a second release before it fires enters the mode.
+-- Double-tap Super (either side) toggles window mode: a release arms a 300ms
+-- timer, a second release before it fires toggles the mode (in or out).
 local super_timer -- set while armed
 local function super_tap()
   if super_timer then
     super_timer:set_enabled(false)
     super_timer = nil
-    hl.dispatch(hl.dsp.submap("window"))
+    hl.dispatch(hl.dsp.submap(hl.get_current_submap() == "window" and "reset" or "window"))
   else
     super_timer = hl.timer(function() super_timer = nil end, { timeout = 300, type = "oneshot" })
   end
 end
 for _, key in ipairs({ "Super_L", "Super_R" }) do
-  bind(mod .. " + " .. key, super_tap, "Window mode (double-tap Super)", { release = true })
+  bind(mod .. " + " .. key, super_tap, "Window mode toggle (double-tap Super)", { release = true, submap_universal = true })
 end
 hl.define_submap("window", function()
   for _, d in ipairs(hjkl) do
