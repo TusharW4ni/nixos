@@ -98,7 +98,7 @@ in
         on-click = "notif toggle";
         on-click-right = "dnd";
       };
-      # Window / workspace mode (Super+W / Super+E), hidden otherwise.
+      # Window / workspace mode (double-tap Super / Super+E), hidden otherwise.
       "hyprland/submap" = {
         format = "{}";
         tooltip = false;

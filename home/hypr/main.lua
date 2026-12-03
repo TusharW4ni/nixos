@@ -250,7 +250,7 @@ for _, dir in ipairs({ "left", "right", "up", "down" }) do
   bind(mod .. " + ALT + " .. dir, workspace_toward(dir), "Move workspace to monitor " .. dir)
 end
 
--- Modes. Super + W acts on the focused window, Super + E on the whole
+-- Modes. Double-tap Super acts on the focused window, Super + E on the whole
 -- workspace. A mode stays on until Esc or Enter; the bar shows which.
 --   window:    hjkl move (floats nudge by 40px), Shift + hjkl resize,
 --              `/1-9 send to a slot in this group, Ctrl + `/1-9 to a group,
@@ -263,7 +263,21 @@ local function leave_mode()
   bind("Escape", hl.dsp.submap("reset"), "Leave mode")
   bind("Return", hl.dsp.submap("reset"), "Leave mode")
 end
-bind(mod .. " + W", hl.dsp.submap("window"), "Window mode")
+-- Double-tap Super (either side) enters window mode: a release arms a 300ms
+-- timer, a second release before it fires enters the mode.
+local super_timer -- set while armed
+local function super_tap()
+  if super_timer then
+    super_timer:set_enabled(false)
+    super_timer = nil
+    hl.dispatch(hl.dsp.submap("window"))
+  else
+    super_timer = hl.timer(function() super_timer = nil end, { timeout = 300, type = "oneshot" })
+  end
+end
+for _, key in ipairs({ "Super_L", "Super_R" }) do
+  bind(mod .. " + " .. key, super_tap, "Window mode (double-tap Super)", { release = true })
+end
 hl.define_submap("window", function()
   for _, d in ipairs(hjkl) do
     local dir = d[2]
