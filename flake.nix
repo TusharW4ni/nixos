@@ -54,10 +54,25 @@
         system = prev.stdenv.hostPlatform.system;
         config.allowUnfree = true;
       }).claude-code;
-      discord = (import inputs.nixpkgs-discord {
-        system = prev.stdenv.hostPlatform.system;
-        config.allowUnfree = true;
-      }).discord;
+      # Discord >= 1.0.171 dropped the legacy module updater nixpkgs relies on,
+      # so it dies with "Cannot find module 'discord_desktop_core'". Point its
+      # build_info.json at the modules nixpkgs already ships in the store.
+      # ponytail: drop this override once nixpkgs packages 1.0.171+ itself.
+      discord = let
+        d = (import inputs.nixpkgs-discord {
+          system = prev.stdenv.hostPlatform.system;
+          config.allowUnfree = true;
+        }).discord;
+      in d.override {
+        unwrappedDiscord = d.unwrappedDiscord.overrideAttrs (o: {
+          postInstall = (o.postInstall or "") + ''
+            bi=$out/opt/Discord/resources/build_info.json
+            ${prev.jq}/bin/jq --arg m "$out/opt/Discord/modules" \
+              '. + {disableUpdater: true, localModulesRoot: $m}' "$bi" > bi.tmp
+            mv bi.tmp "$bi"
+          '';
+        });
+      };
     };
   in {
     nixosConfigurations.nixos-vivobook = nixpkgs.lib.nixosSystem {
