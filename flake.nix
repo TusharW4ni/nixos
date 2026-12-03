@@ -58,12 +58,20 @@
       # so it dies with "Cannot find module 'discord_desktop_core'". Point its
       # build_info.json at the modules nixpkgs already ships in the store.
       # ponytail: drop this override once nixpkgs packages 1.0.171+ itself.
+      # The warning below fires on rebuild once upstream mentions the new
+      # module settings (or moves the package), i.e. once it's likely fixed.
       discord = let
         d = (import inputs.nixpkgs-discord {
           system = prev.stdenv.hostPlatform.system;
           config.allowUnfree = true;
         }).discord;
-      in d.override {
+        pkgDir = "${inputs.nixpkgs-discord}/pkgs/by-name/di/discord";
+        upstreamFixed = !(builtins.pathExists "${pkgDir}/linux.nix")
+          || builtins.any (f: prev.lib.hasInfix "localModulesRoot" (builtins.readFile "${pkgDir}/${f}"))
+               [ "linux.nix" "package.nix" ];
+      in prev.lib.warnIf upstreamFixed
+        "nixpkgs-discord now sets localModulesRoot itself: remove the Discord build_info override in flake.nix"
+        (d.override {
         unwrappedDiscord = d.unwrappedDiscord.overrideAttrs (o: {
           postInstall = (o.postInstall or "") + ''
             bi=$out/opt/Discord/resources/build_info.json
@@ -72,7 +80,7 @@
             mv bi.tmp "$bi"
           '';
         });
-      };
+      });
     };
   in {
     nixosConfigurations.nixos-vivobook = nixpkgs.lib.nixosSystem {
