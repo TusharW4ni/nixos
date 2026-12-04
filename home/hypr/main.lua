@@ -231,8 +231,8 @@ bind(mod .. " + TAB", hl.dsp.focus({ workspace = "previous" }), "Previous worksp
 bind(mod .. " + bracketleft", cycle(-1), "Previous workspace in the line (this group, left monitor first)")
 bind(mod .. " + bracketright", cycle(1), "Next workspace in the line (this group, left monitor first)")
 -- 4-finger swipe walks the same line (a jump at the end, no live slide).
-hl.gesture({ fingers = 4, direction = "left", action = cycle(1) })
-hl.gesture({ fingers = 4, direction = "right", action = cycle(-1) })
+hl.gesture({ fingers = 4, direction = "left", action = cycle(-1) })
+hl.gesture({ fingers = 4, direction = "right", action = cycle(1) })
 local function window_to_neighbor(step)
   return function()
     local id = open_neighbor(step)
