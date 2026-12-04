@@ -102,9 +102,8 @@ for _, d in ipairs(hjkl) do
 end
 
 -- Workspaces: 10 groups of 10. Super + `/1-9 picks a slot in the current
--- group, Super + Ctrl + `/1-9 switches group. Super + Shift + `/1-9 moves the
--- window to a slot in this group, Super + Ctrl + Shift + `/1-9 to another
--- group. id = group * 10 + slot, with ` as group 0 and slot 10: group ` is
+-- group, Super + Ctrl + `/1-9 switches group. Moving windows lives in window
+-- mode (double-tap Super). id = group * 10 + slot, with ` as group 0 and slot 10: group ` is
 -- 1-10 (the plain 1-9 stay put), group 1 is 11-20, group 9 is 91-100.
 -- The numpad mirrors the row: KP_0 acts as `, KP_1-9 as 1-9. Bound by
 -- keycode, so it works with NumLock on or off.
@@ -136,25 +135,26 @@ for n = 0, 9 do
     bind(mod .. " + " .. key, function()
       hl.dispatch(hl.dsp.focus({ workspace = current_group() * 10 + slot }))
     end, "Go to slot " .. label .. " in this group")
-    bind(mod .. " + SHIFT + " .. key, window_to_slot(slot), "Move window to slot " .. label .. " in this group")
     bind(mod .. " + CTRL + " .. key, function()
       hl.dispatch(hl.dsp.focus({ workspace = group_target(n) }))
     end, "Switch to workspace group " .. label)
-    bind(mod .. " + CTRL + SHIFT + " .. key, window_to_group(n), "Move window to workspace group " .. label)
   end
 end
 
--- The open workspace `step` away in the current group, wrapping around.
+-- The line: this group's open workspaces, monitors left to right, then by
+-- number on each monitor. Returns the id `step` away, nil past either end.
 local function open_neighbor(step)
   local cur = hl.get_active_workspace()
   if not cur or cur.id < 1 then return end
-  local ids = {}
+  local line = {}
   for _, ws in ipairs(hl.get_workspaces()) do
-    if ws.id >= 1 and group_of(ws.id) == group_of(cur.id) then ids[#ids + 1] = ws.id end
+    if ws.id >= 1 and group_of(ws.id) == group_of(cur.id) then
+      line[#line + 1] = { id = ws.id, x = ws.monitor and ws.monitor.x or 0 }
+    end
   end
-  table.sort(ids)
-  for i, id in ipairs(ids) do
-    if id == cur.id then return ids[(i - 1 + step) % #ids + 1] end
+  table.sort(line, function(a, b) return a.x ~= b.x and a.x < b.x or a.x == b.x and a.id < b.id end)
+  for i, ws in ipairs(line) do
+    if ws.id == cur.id then return line[i + step] and line[i + step].id end
   end
 end
 
@@ -228,8 +228,11 @@ local function toggle_float_workspace()
 end
 
 bind(mod .. " + TAB", hl.dsp.focus({ workspace = "previous" }), "Previous workspace (toggle)")
-bind(mod .. " + bracketleft", cycle(-1), "Previous open workspace in this group")
-bind(mod .. " + bracketright", cycle(1), "Next open workspace in this group")
+bind(mod .. " + bracketleft", cycle(-1), "Previous workspace in the line (this group, left monitor first)")
+bind(mod .. " + bracketright", cycle(1), "Next workspace in the line (this group, left monitor first)")
+-- 4-finger swipe walks the same line (a jump at the end, no live slide).
+hl.gesture({ fingers = 4, direction = "left", action = cycle(1) })
+hl.gesture({ fingers = 4, direction = "right", action = cycle(-1) })
 local function window_to_neighbor(step)
   return function()
     local id = open_neighbor(step)
@@ -242,21 +245,13 @@ local function workspace_toward(dir)
     if ws and m then hl.dispatch(hl.dsp.workspace.move({ workspace = ws.id, monitor = m.name })) end
   end
 end
-for dir, step in pairs({ left = -1, right = 1 }) do
-  bind(mod .. " + SHIFT + " .. dir, window_to_neighbor(step),
-    "Move window to " .. (step < 0 and "previous" or "next") .. " open workspace in this group")
-end
-for _, dir in ipairs({ "left", "right", "up", "down" }) do
-  bind(mod .. " + ALT + " .. dir, workspace_toward(dir), "Move workspace to monitor " .. dir)
-end
 
 -- Modes. Double-tap Super acts on the focused window, Super + E on the whole
 -- workspace. A mode stays on until Esc or Enter; the bar shows which.
---   window:    h l carry to the workspace shown on the monitor left/right,
+--   window:    h l carry along the line (see open_neighbor),
 --              Shift + hjkl move in the layout (floats nudge by 40px),
 --              Ctrl + hjkl resize, `/1-9 (or numpad) send to a slot in this
---              group, Ctrl + `/1-9 to a group,
---              [ ] to the previous/next open workspace, p pin to every workspace,
+--              group, Ctrl + `/1-9 to a group, p pin to every workspace,
 --              f fullscreen, m maximize, v float/tile
 --   workspace: hjkl move this workspace to the monitor in that direction,
 --              v float-only mode
@@ -298,12 +293,8 @@ hl.define_submap("window", function()
       "Resize window " .. dir, { repeating = true })
   end
   -- j/k left free on purpose.
-  for key, dir in pairs({ H = "left", L = "right" }) do
-    bind(key, function()
-      local m = monitor_toward(dir)
-      if m and m.active_workspace then hl.dispatch(hl.dsp.window.move({ workspace = m.active_workspace.id })) end
-    end, "Move window to the workspace on the monitor " .. dir)
-  end
+  bind("H", window_to_neighbor(-1), "Move window to previous workspace in the line")
+  bind("L", window_to_neighbor(1), "Move window to next workspace in the line")
   for n = 0, 9 do
     local label = n == 0 and "`" or tostring(n)
     for _, key in ipairs({ n == 0 and "grave" or tostring(n), "code:" .. keypad[n] }) do
@@ -314,8 +305,6 @@ hl.define_submap("window", function()
   bind("F", hl.dsp.window.fullscreen(), "Fullscreen (toggle)")
   bind("M", hl.dsp.window.fullscreen({ mode = "maximized" }), "Maximize (toggle)")
   bind("V", hl.dsp.window.float({ action = "toggle" }), "Float / tile window")
-  bind("bracketleft", window_to_neighbor(-1), "Move window to previous open workspace in this group")
-  bind("bracketright", window_to_neighbor(1), "Move window to next open workspace in this group")
   -- Hyprland only pins floating windows: float a tiled one first, and put
   -- it back in the layout when unpinned.
   local floated_for_pin = {} -- window address -> true; resets on reload
