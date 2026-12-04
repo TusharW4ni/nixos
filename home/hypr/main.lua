@@ -252,8 +252,10 @@ end
 
 -- Modes. Double-tap Super acts on the focused window, Super + E on the whole
 -- workspace. A mode stays on until Esc or Enter; the bar shows which.
---   window:    hjkl move (floats nudge by 40px), Shift + hjkl resize,
---              `/1-9 send to a slot in this group, Ctrl + `/1-9 to a group,
+--   window:    h l carry to the workspace shown on the monitor left/right,
+--              Shift + hjkl move in the layout (floats nudge by 40px),
+--              Ctrl + hjkl resize, `/1-9 (or numpad) send to a slot in this
+--              group, Ctrl + `/1-9 to a group,
 --              [ ] to the previous/next open workspace, p pin to every workspace,
 --              f fullscreen, m maximize, v float/tile
 --   workspace: hjkl move this workspace to the monitor in that direction,
@@ -283,7 +285,7 @@ hl.define_submap("window", function()
     local dir = d[2]
     local dx = dir == "left" and -nudge or dir == "right" and nudge or 0
     local dy = dir == "up" and -nudge or dir == "down" and nudge or 0
-    bind(d[1], function()
+    bind("SHIFT + " .. d[1], function()
       local w = hl.get_active_window()
       if w and w.floating then
         hl.dispatch(hl.dsp.window.move({ x = dx, y = dy, relative = true }))
@@ -292,13 +294,22 @@ hl.define_submap("window", function()
       end
     end, "Move window " .. dir, { repeating = true })
     -- l/j grow, h/k shrink
-    bind("SHIFT + " .. d[1], hl.dsp.window.resize({ x = dx, y = dy, relative = true }),
+    bind("CTRL + " .. d[1], hl.dsp.window.resize({ x = dx, y = dy, relative = true }),
       "Resize window " .. dir, { repeating = true })
   end
+  -- j/k left free on purpose.
+  for key, dir in pairs({ H = "left", L = "right" }) do
+    bind(key, function()
+      local m = monitor_toward(dir)
+      if m and m.active_workspace then hl.dispatch(hl.dsp.window.move({ workspace = m.active_workspace.id })) end
+    end, "Move window to the workspace on the monitor " .. dir)
+  end
   for n = 0, 9 do
-    local key, label = n == 0 and "grave" or tostring(n), n == 0 and "`" or tostring(n)
-    bind(key, window_to_slot(n == 0 and 10 or n), "Move window to slot " .. label .. " in this group")
-    bind("CTRL + " .. key, window_to_group(n), "Move window to workspace group " .. label)
+    local label = n == 0 and "`" or tostring(n)
+    for _, key in ipairs({ n == 0 and "grave" or tostring(n), "code:" .. keypad[n] }) do
+      bind(key, window_to_slot(n == 0 and 10 or n), "Move window to slot " .. label .. " in this group")
+      bind("CTRL + " .. key, window_to_group(n), "Move window to workspace group " .. label)
+    end
   end
   bind("F", hl.dsp.window.fullscreen(), "Fullscreen (toggle)")
   bind("M", hl.dsp.window.fullscreen({ mode = "maximized" }), "Maximize (toggle)")
