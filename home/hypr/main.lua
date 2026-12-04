@@ -93,16 +93,16 @@ bind(mod .. " + SPACE", run("vicinae toggle"), "Launcher (apps, calc, f files, v
 bind(mod .. " + SHIFT + V", run("vicinae deeplink vicinae://launch/clipboard/history"), "Clipboard history")
 bind(mod .. " + C", hl.dsp.window.close(), "Close window")
 
--- Focus
+-- Focus (also inside modes, so window mode can retarget)
 for _, step in ipairs({ { "ALT + TAB", true, "Next" }, { "ALT + SHIFT + TAB", false, "Previous" } }) do
   bind(step[1], function()
     hl.dispatch(hl.dsp.window.cycle_next({ next = step[2] }))
     hl.dispatch(hl.dsp.window.bring_to_top()) -- floats overlap; raise the focused one
-  end, step[3] .. " window in this workspace")
+  end, step[3] .. " window in this workspace", { submap_universal = true })
 end
 local hjkl = { { "H", "left" }, { "J", "down" }, { "K", "up" }, { "L", "right" } }
 for _, d in ipairs(hjkl) do
-  bind(mod .. " + " .. d[1], hl.dsp.focus({ direction = d[2] }), "Focus " .. d[2])
+  bind(mod .. " + " .. d[1], hl.dsp.focus({ direction = d[2] }), "Focus " .. d[2], { submap_universal = true })
 end
 
 -- Workspaces: 10 groups of 10. Super + `/1-9 picks a slot in the current
