@@ -141,14 +141,14 @@ for n = 0, 9 do
   end
 end
 
--- The line: this group's open workspaces, monitors left to right, then by
--- number on each monitor. Returns the id `step` away, nil past either end.
+-- The line: every open workspace (all groups), monitors left to right, then
+-- by number on each monitor. Returns the id `step` away, nil past either end.
 local function open_neighbor(step)
   local cur = hl.get_active_workspace()
   if not cur or cur.id < 1 then return end
   local line = {}
   for _, ws in ipairs(hl.get_workspaces()) do
-    if ws.id >= 1 and group_of(ws.id) == group_of(cur.id) then
+    if ws.id >= 1 then
       line[#line + 1] = { id = ws.id, x = ws.monitor and ws.monitor.x or 0 }
     end
   end
@@ -228,8 +228,8 @@ local function toggle_float_workspace()
 end
 
 bind(mod .. " + TAB", hl.dsp.focus({ workspace = "previous" }), "Previous workspace (toggle)")
-bind(mod .. " + bracketleft", cycle(-1), "Previous workspace in the line (this group, left monitor first)")
-bind(mod .. " + bracketright", cycle(1), "Next workspace in the line (this group, left monitor first)")
+bind(mod .. " + bracketleft", cycle(-1), "Previous workspace in the line (all open, left monitor first)")
+bind(mod .. " + bracketright", cycle(1), "Next workspace in the line (all open, left monitor first)")
 -- 4-finger swipe walks the same line (a jump at the end, no live slide).
 hl.gesture({ fingers = 4, direction = "left", action = cycle(-1) })
 hl.gesture({ fingers = 4, direction = "right", action = cycle(1) })
