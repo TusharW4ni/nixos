@@ -60,7 +60,7 @@ hl.config({
 
 -- Workspace switches are instant (keys, swipe, Super + [ ]).
 for _, leaf in ipairs({ "workspaces", "workspacesIn", "workspacesOut" }) do
-  hl.animation({ leaf = leaf, enabled = false })
+  hl.animation({ leaf = leaf, enabled = false, speed = 1, bezier = "default" })
 end
 hl.layer_rule({ name = "vicinae-no-anim", match = { namespace = "vicinae" }, no_anim = true })
 hl.layer_rule({ name = "notif-pane-no-anim", match = { namespace = "notif-pane" }, no_anim = true })
