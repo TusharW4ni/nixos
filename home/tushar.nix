@@ -163,6 +163,7 @@ in
     # pi coding agent. Also the harness behind treechat.nvim (pi --mode rpc).
     # API keys live in ~/.pi/agent (run `pi`, then /login), outside the store.
     pi-coding-agent
+    z-library-desktop
   ];
 
   xdg.configFile."herdr/config.toml".source = ./herdr.toml;
