@@ -29,5 +29,15 @@
         actions.update-props."priority.session" = 3000;
       }];
     };
+
+    # USB-C EarPods take over output and mic whenever plugged in. WirePlumber
+    # ranks the user-picked default at 30000 + its priority and saved history
+    # at ~20000, so 40000 beats both. Unplugging falls back to that pick.
+    wireplumber.extraConfig."92-earpods" = {
+      "monitor.alsa.rules" = [{
+        matches = [{ "node.name" = "~alsa_(input|output).usb-Apple__Inc._EarPods.*"; }];
+        actions.update-props."priority.session" = 40000;
+      }];
+    };
   };
 }
