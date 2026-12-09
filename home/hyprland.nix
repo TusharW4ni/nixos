@@ -18,11 +18,14 @@ let
     [ "$1" = status ] && exit 0
 
     mkdir -p ~/ss/vids
-    file=~/ss/vids/recording-$(date +%Y%m%d-%H%M%S).mp4
+    # .mkv stays playable if wf-recorder dies mid-recording (.mp4 is lost).
+    # Intel iGPU encode (VAAPI), audio = monitor of the default output sink.
+    file=~/ss/vids/recording-$(date +%Y%m%d-%H%M%S).mkv
+    rec="wf-recorder -c h264_vaapi -d /dev/dri/renderD128 -a@DEFAULT_MONITOR@ -f $file"
     case "$1" in
       region) geom=$(slurp) || exit 0 # Esc cancels
-              wf-recorder -g "$geom" -f "$file" ;;
-      monitor) wf-recorder -o "$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')" -f "$file" ;;
+              $rec -g "$geom" ;;
+      monitor) $rec -o "$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')" ;;
       *) echo "usage: screenrec region|monitor|status" >&2; exit 1 ;;
     esac
     exec shotcut "$file"
