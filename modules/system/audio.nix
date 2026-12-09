@@ -19,5 +19,15 @@
         actions.update-props."state.restore-props" = false;
       }];
     };
+
+    # Brio webcam mic as default input. The WH-CH720N has no mic over its
+    # 3.5mm cable, so the dock's headset jack only picks up hum. Outranks the
+    # D6000 mic (priority 2109).
+    wireplumber.extraConfig."91-default-mic" = {
+      "monitor.alsa.rules" = [{
+        matches = [{ "node.name" = "~alsa_input.usb-046d_Brio_101.*"; }];
+        actions.update-props."priority.session" = 3000;
+      }];
+    };
   };
 }
