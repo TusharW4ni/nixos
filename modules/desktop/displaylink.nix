@@ -9,6 +9,6 @@
   # xHCI controller wake on any USB connect/disconnect, not just the dock;
   # logind re-suspends after its lid holdoff if the lid is closed and undocked.
   services.udev.extraRules = ''
-    ACTION!="remove", SUBSYSTEM=="usb", DEVTYPE=="usb_device", ATTR{idVendor}=="1d6b", ATTR{power/wakeup}="enabled"
+    ACTION!="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1d6b", ATTR{power/wakeup}="enabled"
   '';
 }
