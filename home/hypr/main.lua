@@ -23,6 +23,40 @@ local run = hl.dsp.exec_cmd
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 pcall(dofile, home .. "/.local/state/hyprmon/hyprmon.lua")
 
+-- Lid: docked (any external monitor) -> laptop screen off; undocked ->
+-- logind suspends and hypridle locks first. Opening the lid reloads the
+-- config, which brings eDP-1 back at its hyprmon position.
+local function lid_closed()
+  local f = io.open("/proc/acpi/button/lid/LID/state")
+  if not f then return false end
+  local closed = f:read("*a"):find("closed") ~= nil
+  f:close()
+  return closed
+end
+local function docked()
+  for _, m in ipairs(hl.get_monitors()) do
+    if m.name ~= "eDP-1" then return true end
+  end
+  return false
+end
+local function panel_off_if_docked()
+  if docked() then hl.monitor({ output = "eDP-1", disabled = true }) end
+end
+-- Decided here, at config load, so a reload with the lid shut never turns
+-- eDP-1 on. Turning it on and off again within a second makes clients that
+-- bind the vanishing wl_output die (Chrome, Slack, Quickshell did).
+if lid_closed() then panel_off_if_docked() end
+hl.bind("switch:on:Lid Switch", panel_off_if_docked,
+  { locked = true, description = "Lid closed: laptop screen off when docked" })
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("hyprctl reload"),
+  { locked = true, description = "Lid opened: restore laptop screen" })
+-- The dock wakes the laptop with the lid already shut, so no lid edge fires;
+-- check when the external screen appears. Never for eDP-1 itself (flap).
+hl.on("monitor.added", function(m)
+  if m and m.name == "eDP-1" then return end
+  if lid_closed() then panel_off_if_docked() end
+end)
+
 ------------------------------------------------------------------------------
 -- Look and input
 ------------------------------------------------------------------------------
