@@ -41,13 +41,14 @@ in {
     brightnessctl # brightness keys
   ];
 
-  # Screen-share picker with live thumbnails, replacing xdph's default one.
+  # Stock xdph picker (hyprland-share-picker). The thumbnail picker
+  # (hyprland-preview-share-picker) often showed an empty screen list on the
+  # DisplayLink monitor, where screencopy falls back from DMA-BUF to SHM.
   # allow_token_by_default lets apps remember the last choice instead of
   # prompting every time. Needs `systemctl --user restart
   # xdg-desktop-portal-hyprland` to pick up changes.
   xdg.configFile."hypr/xdph.conf".text = ''
     screencopy {
-      custom_picker_binary = ${pkgs.hyprland-preview-share-picker}/bin/hyprland-preview-share-picker
       allow_token_by_default = true
     }
   '';
