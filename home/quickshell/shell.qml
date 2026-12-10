@@ -229,7 +229,9 @@ ShellRoot {
         exclusiveZone: 0
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "notif-pane"
-        WlrLayershell.keyboardFocus: root.paneOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        // OnDemand, not Exclusive: Hyprland routes every click to an exclusive
+        // layer, so the bar bell could not close the pane.
+        WlrLayershell.keyboardFocus: root.paneOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         // Grouped by app (apps ordered by their newest notification), newest first.
         readonly property var rows: {
