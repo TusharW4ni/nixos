@@ -140,6 +140,9 @@ in
     (anki.withAddons [ ankiAddons.anki-connect ])
     freecad
     blender
+    # Google Antigravity (agentic VS Code fork). Unfree; nixpkgs-packaged, so
+    # in-app self-update is off: `ns -u nixpkgs` to bump.
+    antigravity-ide
     # AWS CLI v2. `aws configure`/`aws sso login` write creds to ~/.aws, which
     # is outside the Nix store and persists across rebuilds.
     awscli2
