@@ -87,6 +87,12 @@ in
           end
         '';
       }
+      # csvview has no auto-enable option; :CsvViewToggle turns it off.
+      {
+        event = "FileType";
+        pattern = [ "csv" "tsv" ];
+        command = "CsvViewEnable";
+      }
     ];
 
     highlight = {
@@ -361,6 +367,21 @@ in
 
       # --- which-key ---
       which-key.enable = true;
+
+      # --- csv ---
+      # Keymaps are buffer-local and live only while the view is on.
+      csvview = {
+        enable = true;
+        settings = {
+          view.display_mode = "border";
+          keymaps = {
+            textobject_field_inner = { __unkeyed-1 = "if"; mode = [ "o" "x" ]; };
+            textobject_field_outer = { __unkeyed-1 = "af"; mode = [ "o" "x" ]; };
+            jump_next_field_end = { __unkeyed-1 = "<Tab>"; mode = [ "n" "v" ]; };
+            jump_prev_field_end = { __unkeyed-1 = "<S-Tab>"; mode = [ "n" "v" ]; };
+          };
+        };
+      };
 
       # --- formatter ---
       conform-nvim = {
