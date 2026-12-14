@@ -120,6 +120,7 @@ in
     jq
     ripgrep
     fd
+    fzf # also used by the Tab completion widget in programs.bash.initExtra
     cmatrix
     unzip
     timg
@@ -399,6 +400,16 @@ in
     }
     bind -x '"\C-x\C-g": _llm_enter'
     bind '"\C-m": "\C-x\C-g\C-x\C-m"'
+
+    # Tab -> fzf picker over bash's normal completions (lincheney/fzf-tab-completion).
+    # A single match is inserted without opening fzf (-1); no match does nothing (-0).
+    source ${pkgs.fetchFromGitHub {
+      owner = "lincheney";
+      repo = "fzf-tab-completion";
+      rev = "7014e0a7cd68fe3530e2f58c45740d17e98f05b8";
+      hash = "sha256-qxHvd91QOv4LATikWGaL4AqEM52volP8TCYXhpZKtsA=";
+    }}/bash/fzf-bash-completion.sh
+    bind -x '"\t": fzf_bash_completion'
 
     # ocw [name]: opencode in a fresh git worktree, like `cw` for Claude.
     # Worktree lives outside the repo (no untracked noise) on branch oc/<name>
