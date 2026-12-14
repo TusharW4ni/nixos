@@ -1,5 +1,6 @@
 { pkgs, lib, inputs, config, ... }:
 let
+  herdrCore = pkgs.callPackage ../pkgs/herdr-core.nix { };
   nixos-switch = pkgs.writeShellScriptBin "nixos-switch" ''
     set -eo pipefail
     CONFIG_DIR="$HOME/nixos-config"
@@ -159,6 +160,10 @@ in
     nodejs_24
     inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
     inputs.collie.packages.${pkgs.stdenv.hostPlatform.system}.collie
+    # Herdr desktop app + herdr-core runtime (separate from the TUI above).
+    # Prebuilt release binaries, see pkgs/herdr-{core,app}.nix to bump.
+    (pkgs.callPackage ../pkgs/herdr-app.nix { herdr-core = herdrCore; })
+    herdrCore
     # Source-built from pkgs/claude-sync.nix (bump version there to update;
     # `claude-sync update` can't self-update the read-only Nix store).
     (pkgs.callPackage ../pkgs/claude-sync.nix { })
@@ -414,12 +419,23 @@ in
 
     # Ctrl-F -> fzf over every directory below $PWD; the pick is inserted at the
     # cursor (quoted), so `cd ` + Ctrl-F + pick + Enter jumps there. Esc inserts nothing.
+    # If the word before the cursor is a dir (`cd ~/`), search there instead and
+    # append the pick to that word.
     _fzf_dir() {
-      local d
-      d=$(fd --type d --hidden --exclude .git | fzf --height 40% --reverse) || return
+      local left=''${READLINE_LINE:0:READLINE_POINT} tok base d
+      tok=''${left##*[[:space:]]}
+      base=''${tok/#\~/$HOME}
+      if [[ -n $tok && -d $base ]]; then
+        left=''${left:0:''${#left}-''${#tok}}
+        [[ $tok == */ ]] || tok+=/
+      else
+        tok= base=.
+      fi
+      d=$(fd --type d --hidden --exclude .git --base-directory "$base" | fzf --height 40% --reverse) || return
       printf -v d '%q' "$d"
-      READLINE_LINE=''${READLINE_LINE:0:READLINE_POINT}$d''${READLINE_LINE:READLINE_POINT}
-      READLINE_POINT=$((READLINE_POINT + ''${#d}))
+      d=$tok$d
+      READLINE_LINE=$left$d''${READLINE_LINE:READLINE_POINT}
+      READLINE_POINT=$((''${#left} + ''${#d}))
     }
     bind -x '"\C-f": _fzf_dir'
 
