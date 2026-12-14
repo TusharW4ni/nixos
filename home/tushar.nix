@@ -283,6 +283,7 @@ in
     c = "claude --permission-mode auto";
     cw = "claude --permission-mode auto --worktree";
     o = "omp";
+    f = "fzf";
     oc = "opencode";
     ponder = "~/.claude/skills/ponder/scripts/ponder.sh";
     yazi = "y"; # the y wrapper cds into yazi's last directory on exit
@@ -410,6 +411,17 @@ in
       hash = "sha256-qxHvd91QOv4LATikWGaL4AqEM52volP8TCYXhpZKtsA=";
     }}/bash/fzf-bash-completion.sh
     bind -x '"\t": fzf_bash_completion'
+
+    # Ctrl-F -> fzf over every directory below $PWD; the pick is inserted at the
+    # cursor (quoted), so `cd ` + Ctrl-F + pick + Enter jumps there. Esc inserts nothing.
+    _fzf_dir() {
+      local d
+      d=$(fd --type d --hidden --exclude .git | fzf --height 40% --reverse) || return
+      printf -v d '%q' "$d"
+      READLINE_LINE=''${READLINE_LINE:0:READLINE_POINT}$d''${READLINE_LINE:READLINE_POINT}
+      READLINE_POINT=$((READLINE_POINT + ''${#d}))
+    }
+    bind -x '"\C-f": _fzf_dir'
 
     # ocw [name]: opencode in a fresh git worktree, like `cw` for Claude.
     # Worktree lives outside the repo (no untracked noise) on branch oc/<name>
