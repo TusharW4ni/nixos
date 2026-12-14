@@ -10,10 +10,24 @@ let
     # `nixos-switch --update [input...]` bumps the named flake inputs (all of
     # them when none are named) before rebuilding. Any other flags are passed
     # through to nixos-rebuild untouched.
+    # `herdr` (or no name) also bumps the herdr desktop app + core, which are
+    # release tarballs in pkgs/herdr-{app,core}.nix, not flake inputs.
+    bump_herdr() {
+      local k f v h
+      for k in core app; do
+        f=pkgs/herdr-$k.nix
+        read -r v h < <(${pkgs.curl}/bin/curl -fsSL "https://releases.herdr.dev/$k/latest.json" \
+          | ${pkgs.jq}/bin/jq -r '[.version, .targets["linux-x86_64"].sha256] | @tsv')
+        [[ $v =~ ^[0-9]+(\.[0-9]+)*$ && $h =~ ^[0-9a-f]{64}$ ]] || { echo "herdr-$k: bad manifest" >&2; return 1; }
+        sed -i -E "s/^(  version = \")[^\"]*/\1$v/; s/^(    sha256 = \")[^\"]*/\1$h/" "$f"
+        echo "herdr-$k: $v"
+      done
+    }
     if [ "$1" = "--update" ] || [ "$1" = "-u" ]; then
       shift
       inputs=()
       while [ $# -gt 0 ] && [ "''${1#-}" = "$1" ]; do inputs+=("$1"); shift; done
+      if [ ''${#inputs[@]} -eq 0 ] || [[ " ''${inputs[*]} " == *" herdr "* ]]; then bump_herdr; fi
       nix flake update "''${inputs[@]}"
     fi
 
