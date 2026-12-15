@@ -58,7 +58,22 @@
         system = prev.stdenv.hostPlatform.system;
         config.allowUnfree = true;
       }).claude-code;
-      neovim-unwrapped = inputs.neovim.legacyPackages.${prev.stdenv.hostPlatform.system}.neovim-unwrapped;
+      # Neovim 0.13 renamed nvim.desktop to org.neovim.nvim.desktop, but our
+      # older nixpkgs' wrapNeovim still does `rm .../nvim.desktop` and fails.
+      # Rename it back in a symlink shim (no source rebuild).
+      # ponytail: drop the shim once nixpkgs' neovim wrapper.nix stops
+      # hardcoding nvim.desktop.
+      neovim-unwrapped = let
+        u = inputs.neovim.legacyPackages.${prev.stdenv.hostPlatform.system}.neovim-unwrapped;
+      in prev.symlinkJoin {
+        inherit (u) name version meta;
+        paths = [ u ];
+        passthru = u.passthru or { };
+        postBuild = ''
+          a=$out/share/applications
+          [ -e $a/nvim.desktop ] || mv $a/org.neovim.nvim.desktop $a/nvim.desktop
+        '';
+      };
       # Discord >= 1.0.171 dropped the legacy module updater nixpkgs relies on,
       # so it dies with "Cannot find module 'discord_desktop_core'". Point its
       # build_info.json at the modules nixpkgs already ships in the store.
