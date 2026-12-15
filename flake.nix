@@ -40,6 +40,10 @@
     # Same idea for Discord: its client refuses to start once outdated, so
     # `ns -u nixpkgs-discord` bumps it alone.
     nixpkgs-discord.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Same idea for Neovim: `ns -u neovim` bumps only neovim-unwrapped (what
+    # nixvim wraps). A nixpkgs pin, not upstream neovim's flake, so it stays
+    # a cached binary instead of a source build.
+    neovim.url = "github:NixOS/nixpkgs/nixos-unstable";
     hex = {
       url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -54,6 +58,7 @@
         system = prev.stdenv.hostPlatform.system;
         config.allowUnfree = true;
       }).claude-code;
+      neovim-unwrapped = inputs.neovim.legacyPackages.${prev.stdenv.hostPlatform.system}.neovim-unwrapped;
       # Discord >= 1.0.171 dropped the legacy module updater nixpkgs relies on,
       # so it dies with "Cannot find module 'discord_desktop_core'". Point its
       # build_info.json at the modules nixpkgs already ships in the store.
