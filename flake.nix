@@ -68,7 +68,7 @@
       in prev.symlinkJoin {
         inherit (u) name version meta;
         paths = [ u ];
-        passthru = u.passthru or { };
+        passthru = (u.passthru or { }) // { inherit (u) lua; };
         postBuild = ''
           a=$out/share/applications
           [ -e $a/nvim.desktop ] || mv $a/org.neovim.nvim.desktop $a/nvim.desktop
