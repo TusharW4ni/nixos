@@ -226,6 +226,7 @@ in
   # the binary, so no self-update. Log in with `opencode auth login`.
   programs.opencode = {
     enable = true;
+    package = pkgs.callPackage ../pkgs/opencode.nix { };
     settings = {
       autoupdate = false;
       # Amazon Ergo-1.0 on Bedrock (parone-personal account). The API key lives in
