@@ -72,6 +72,11 @@ in
       signcolumn = "yes";
     };
 
+    # Nightly deprecates vim.F.if_nil (renamed vim.nonnil, removal in 0.15);
+    # toggleterm and telescope still call it, printing a warning every start.
+    # ponytail: drop once those plugins switch to vim.nonnil.
+    extraConfigLuaPre = "vim.F.if_nil = vim.nonnil";
+
     # Inline diagnostic text; off by default since nvim 0.11.
     diagnostic.settings.virtual_text = true;
 

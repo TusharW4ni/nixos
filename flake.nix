@@ -40,10 +40,11 @@
     # Same idea for Discord: its client refuses to start once outdated, so
     # `ns -u nixpkgs-discord` bumps it alone.
     nixpkgs-discord.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # Same idea for Neovim: `ns -u neovim` bumps only neovim-unwrapped (what
-    # nixvim wraps). A nixpkgs pin, not upstream neovim's flake, so it stays
-    # a cached binary instead of a source build.
-    neovim.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Neovim nightly (master), for :terminal on libghostty-vt (neovim#43184,
+    # not in a stable release yet). `ns -u neovim` bumps it alone. Built from
+    # source unless nix-community.cachix.org is a substituter.
+    # ponytail: switch back to a nixpkgs pin once a stable release ships it.
+    neovim.url = "github:nix-community/neovim-nightly-overlay";
     hex = {
       url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -58,22 +59,9 @@
         system = prev.stdenv.hostPlatform.system;
         config.allowUnfree = true;
       }).claude-code;
-      # Neovim 0.13 renamed nvim.desktop to org.neovim.nvim.desktop, but our
-      # older nixpkgs' wrapNeovim still does `rm .../nvim.desktop` and fails.
-      # Rename it back in a symlink shim (no source rebuild).
-      # ponytail: drop the shim once nixpkgs' neovim wrapper.nix stops
-      # hardcoding nvim.desktop.
-      neovim-unwrapped = let
-        u = inputs.neovim.legacyPackages.${prev.stdenv.hostPlatform.system}.neovim-unwrapped;
-      in prev.symlinkJoin {
-        inherit (u) name version meta;
-        paths = [ u ];
-        passthru = (u.passthru or { }) // { inherit (u) lua; };
-        postBuild = ''
-          a=$out/share/applications
-          [ -e $a/nvim.desktop ] || mv $a/org.neovim.nvim.desktop $a/nvim.desktop
-        '';
-      };
+      # Nightly package already ships the nvim.desktop compat copy that
+      # nixpkgs' wrapNeovim expects.
+      neovim-unwrapped = inputs.neovim.packages.${prev.stdenv.hostPlatform.system}.default;
       # Discord >= 1.0.171 dropped the legacy module updater nixpkgs relies on,
       # so it dies with "Cannot find module 'discord_desktop_core'". Point its
       # build_info.json at the modules nixpkgs already ships in the store.
