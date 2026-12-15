@@ -42,6 +42,13 @@
     hashedPasswordFile = config.age.secrets.tushar-pw.path;
   };
 
+  # Passwordless sudo for tushar so Claude Code (running as tushar, no tty)
+  # can apply config itself. Any process running as tushar gets root silently.
+  security.sudo.extraRules = [{
+    users = [ "tushar" ];
+    commands = [{ command = "ALL"; options = [ "NOPASSWD" ]; }];
+  }];
+
   # Prevent silently-lockable accounts: fail the build if a normal user
   # has no declarative password set.
   users.mutableUsers = false;
