@@ -1,6 +1,5 @@
 { pkgs, ... }: {
-  # Font stack and Mac-like text rendering. Research and calibration notes:
-  # docs/superpowers/specs/2026-10-19-hyprland-polish-research/render.md
+  # Font stack and Mac-like text rendering (FreeType stem darkening).
   fonts = {
     packages = with pkgs; [
       atkinson-hyperlegible-next # UI font (bar, banners, launcher, lock screen)

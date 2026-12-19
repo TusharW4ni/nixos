@@ -1,16 +1,12 @@
 {
-  description = "tushar's NixOS configuration";
+  description = "tushar's NixOS configuration (nixos-vivobook & latitude7490)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    plasma-manager = {
-      url = "github:nix-community/plasma-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
     };
     agenix = {
       url = "github:ryantm/agenix";
@@ -20,111 +16,64 @@
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Live systemd-job tree on the boot/shutdown console. Module enabled in
-    # modules/system/boot.nix.
+    # Live systemd-job tree on the boot/shutdown console (modules/system/boot.nix).
     bootvine = {
       url = "git+https://codeberg.org/wvhulle/bootvine";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    herdr.url = "github:herdrdev/herdr/v0.9.0";
-    # Collie: phone PWA for herdr panes, served over Tailscale. Prebuilt
-    # release binary; update with `nix flake update collie` (no self-update).
-    collie.url = "github:AltanS/collie";
-    # Hex local voice dictation. Upstream flake: builds the Rust binary and
-    # ships a home-manager module (systemd user service + settings). Wired up
-    # via programs.hex in home/tushar.nix.
-    # Second copy of nixos-unstable used only for claude-code (overlay below),
-    # so `ns -u nixpkgs-claude` bumps Claude Code without touching the rest
-    # of the system.
-    nixpkgs-claude.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # Same idea for Discord: its client refuses to start once outdated, so
-    # `ns -u nixpkgs-discord` bumps it alone.
-    nixpkgs-discord.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # Neovim nightly (master), for :terminal on libghostty-vt (neovim#43184,
-    # not in a stable release yet). `ns -u neovim` bumps it alone. Built from
-    # source unless nix-community.cachix.org is a substituter.
-    # ponytail: switch back to a nixpkgs pin once a stable release ships it.
-    neovim.url = "github:nix-community/neovim-nightly-overlay";
+    # Hex local voice dictation (home/programs.nix -> programs.hex).
     hex = {
       url = "github:anomalyco/hex";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+
+    herdr.url = "github:herdrdev/herdr/v0.9.0";
+    # Collie: phone PWA for herdr panes over Tailscale (`ns -u collie` to bump).
+    collie.url = "github:AltanS/collie";
+
+    # Single-package fast-bump inputs (wired in overlays/default.nix):
+    #   `ns -u nixpkgs-claude`  -> bumps claude-code alone
+    #   `ns -u nixpkgs-discord` -> bumps discord alone (refuses to start if old)
+    #   `ns -u neovim`          -> bumps Neovim nightly (libghostty-vt :terminal)
+    nixpkgs-claude.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-discord.url = "github:NixOS/nixpkgs/nixos-unstable";
+    neovim.url = "github:nix-community/neovim-nightly-overlay";
   };
 
   outputs = inputs@{ self, nixpkgs, home-manager, ... }:
   let
-    claudeOverlay = final: prev: {
-      claude-code = (import inputs.nixpkgs-claude {
-        system = prev.stdenv.hostPlatform.system;
-        config.allowUnfree = true;
-      }).claude-code;
-      # Nightly package already ships the nvim.desktop compat copy that
-      # nixpkgs' wrapNeovim expects.
-      neovim-unwrapped = inputs.neovim.packages.${prev.stdenv.hostPlatform.system}.default;
-      # Discord >= 1.0.171 dropped the legacy module updater nixpkgs relies on,
-      # so it dies with "Cannot find module 'discord_desktop_core'". Point its
-      # build_info.json at the modules nixpkgs already ships in the store.
-      # ponytail: drop this override once nixpkgs packages 1.0.171+ itself.
-      # The warning below fires on rebuild once upstream mentions the new
-      # module settings (or moves the package), i.e. once it's likely fixed.
-      discord = let
-        d = (import inputs.nixpkgs-discord {
-          system = prev.stdenv.hostPlatform.system;
-          config.allowUnfree = true;
-        }).discord;
-        pkgDir = "${inputs.nixpkgs-discord}/pkgs/by-name/di/discord";
-        upstreamFixed = !(builtins.pathExists "${pkgDir}/linux.nix")
-          || builtins.any (f: prev.lib.hasInfix "localModulesRoot" (builtins.readFile "${pkgDir}/${f}"))
-               [ "linux.nix" "package.nix" ];
-      in prev.lib.warnIf upstreamFixed
-        "nixpkgs-discord now sets localModulesRoot itself: remove the Discord build_info override in flake.nix"
-        (d.override {
-        unwrappedDiscord = d.unwrappedDiscord.overrideAttrs (o: {
-          postInstall = (o.postInstall or "") + ''
-            bi=$out/opt/Discord/resources/build_info.json
-            ${prev.jq}/bin/jq --arg m "$out/opt/Discord/modules" \
-              '. + {disableUpdater: true, localModulesRoot: $m}' "$bi" > bi.tmp
-            mv bi.tmp "$bi"
-          '';
-        });
-      });
-    };
-  in {
-    nixosConfigurations.nixos-vivobook = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./hosts/nixos-vivobook/default.nix
-        inputs.agenix.nixosModules.default
-        { nixpkgs.overlays = [ claudeOverlay ]; }
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.backupFileExtension = "hm-bak";
-          home-manager.extraSpecialArgs = { inherit inputs; };
-          home-manager.users.tushar.imports = [ ./home/tushar.nix ./home/vivobook.nix ];
-        }
-      ];
-    };
+    theme = import ./lib/theme.nix;
+    overlay = import ./overlays { inherit inputs; };
 
-    nixosConfigurations.latitude7490 = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { inherit inputs; };
-      modules = [
-        ./hosts/latitude7490/default.nix
-        inputs.agenix.nixosModules.default
-        { nixpkgs.overlays = [ claudeOverlay ]; }
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.backupFileExtension = "hm-bak";
-          home-manager.extraSpecialArgs = { inherit inputs; };
-          home-manager.users.tushar.imports = [ ./home/tushar.nix ./home/latitude.nix ];
-        }
-      ];
+    mkHost = { host, homeModules ? [ ], system ? "x86_64-linux" }:
+      nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs theme; };
+        modules = [
+          ./hosts/${host}/default.nix
+          inputs.agenix.nixosModules.default
+          { nixpkgs.overlays = [ overlay ]; }
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "hm-bak";
+            home-manager.extraSpecialArgs = { inherit inputs theme; };
+            home-manager.users.tushar.imports = [ ./home/tushar.nix ] ++ homeModules;
+          }
+        ];
+      };
+  in {
+    nixosConfigurations = {
+      nixos-vivobook = mkHost {
+        host = "nixos-vivobook";
+        homeModules = [ ./home/hosts/vivobook.nix ];
+      };
+      latitude7490 = mkHost {
+        host = "latitude7490";
+        homeModules = [ ./home/hosts/latitude.nix ];
+      };
     };
   };
 }

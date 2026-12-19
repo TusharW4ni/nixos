@@ -1,7 +1,6 @@
 # Google Drive, on demand: each account is a live rclone mount. Files are
 # listed but only downloaded when opened; edits upload back; deletes go both
 # ways (local deletes land in Drive's trash); unmounting never touches Drive.
-# Research: docs/superpowers/specs/2026-10-19-hyprland-polish-research/gdrive.md
 { config, lib, osConfig, ... }:
 let
   home = config.home.homeDirectory;

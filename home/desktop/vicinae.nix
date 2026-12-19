@@ -1,19 +1,15 @@
 # Super+Space launcher: apps, calculator, file search (f), clipboard
-# history (v), and "ask Claude" (c <prompt>) in the parone Chrome profile.
-# Research notes: docs/superpowers/specs/2026-10-19-hyprland-polish-research/launcher.md
-{ pkgs, lib, config, ... }:
+# history (v), and "ask Claude" (c <prompt>) in Chrome.
+{ pkgs, lib, config, theme, ... }:
 let
+  c = theme.colors;
   home = config.home.homeDirectory;
-  # Every app or script the launcher starts gets its own systemd scope, so it
-  # outlives the vicinae service (a restart, e.g. on switch, used to kill
-  # everything launched from it).
+  # Launch every app/script in its own systemd scope so it survives vicinae restarts.
   scope = "${pkgs.systemd}/bin/systemd-run --user --scope --collect --quiet --slice=app.slice --";
   setsid = "${pkgs.util-linux}/bin/setsid";
   chrome = "${pkgs.google-chrome}/bin/google-chrome-stable";
 
-  # Vicinae script commands. Built as real files in one store directory
-  # (Vicinae has skipped symlinked scripts, issue #1331). "silent" scripts get
-  # killed after 10s, so anything they start is detached with setsid.
+  # Vicinae skips symlinked scripts (#1331), so copy them into one store directory.
   scripts = {
     ask-claude = ''
       #!${pkgs.bash}/bin/bash
@@ -34,7 +30,7 @@ let
   '') scripts));
 in
 {
-  # Other modules (the settings hub) add their own script commands here.
+  # Other modules (e.g. home/desktop/hub.nix) contribute script commands here.
   options.vicinaeScripts = lib.mkOption {
     type = lib.types.attrsOf lib.types.lines;
     default = { };
@@ -57,40 +53,38 @@ in
         };
         colors = {
           core = {
-            background = "#000000";
-            foreground = "#E6E6E6";
-            secondary_background = "#000000";
-            border = "#1C1C1C";
-            accent = "#E6E6E6";
-            accent_foreground = "#000000";
+            background = c.bg;
+            foreground = c.fg;
+            secondary_background = c.bg;
+            border = c.bgSelection;
+            accent = c.fg;
+            accent_foreground = c.bg;
           };
-          main_window = { border = "#262626"; footer.background = "#000000"; };
-          settings_window.border = "#262626";
+          main_window = { border = c.border; footer.background = c.bg; };
+          settings_window.border = c.border;
           text = {
-            muted = "#A0A0A0";
-            placeholder = "#5C5C5C";
-            selection = { background = "#E6E6E6"; foreground = "#000000"; };
+            muted = c.fgMuted;
+            placeholder = c.muted;
+            selection = { background = c.fg; foreground = c.bg; };
           };
-          input = { border = "#1C1C1C"; border_focus = "#5C5C5C"; };
+          input = { border = c.bgSelection; border_focus = c.muted; };
           list.item.selection = {
-            background = "#1C1C1C";
-            secondary_background = "#1C1C1C";
-            foreground = "#FFFFFF";
-            secondary_foreground = "#FFFFFF";
+            background = c.bgSelection;
+            secondary_background = c.bgSelection;
+            foreground = c.fgBright;
+            secondary_foreground = c.fgBright;
           };
-          grid.item.background = "#121212";
-          scrollbars.background = "#262626";
-          loading = { bar = "#E6E6E6"; spinner = "#E6E6E6"; };
+          grid.item.background = c.bgDim;
+          scrollbars.background = c.border;
+          loading = { bar = c.fg; spinner = c.fg; };
         };
       };
 
       settings = {
-        # Same theme for both: dark mode isn't propagated system-wide, so
-        # Vicinae may think the system is "light".
         theme = { light.name = "pure-black"; dark.name = "pure-black"; };
         font = {
-          rendering = "native"; # fontconfig rendering, like everything else
-          normal.family = "Atkinson Hyperlegible Next";
+          rendering = "native";
+          normal.family = theme.fonts.ui;
         };
         launcher_window = {
           opacity = 1.0;
@@ -110,7 +104,6 @@ in
           files.preferences = {
             autoIndexing = true;
             indexingPaths = [ home ];
-            # rclone network mount: indexing it would download the whole Drive.
             excludedIndexingPaths = [ "${home}/gdrive" ];
           };
           applications.preferences.launchPrefix = scope;
@@ -122,7 +115,7 @@ in
       };
     };
 
-    # Keep rg/fd (and anything else honoring ~/.ignore) out of the Drive mount.
+    # Keep rg/fd (and anything honoring ~/.ignore) out of the Drive mount.
     home.file.".ignore".text = "/gdrive/\n";
   };
 }

@@ -1,10 +1,11 @@
-# Notifications: Quickshell banners that decay into a persistent pane
-# (Super+N), manual DND, screenshot/media banners, and low-battery alerts.
+# Notifications: Quickshell banners + persistent pane (Super+N), DND watcher,
+# screenshot/media banners, and low-battery alerts.
+# UI source: home/quickshell/{shell,Card}.qml.
 { pkgs, ... }:
 let
   script = name: runtimeInputs: pkgs.writeShellApplication {
     inherit name runtimeInputs;
-    text = builtins.readFile ./scripts/${name}.sh;
+    text = builtins.readFile ../scripts/${name}.sh;
   };
   notif = script "notif" (with pkgs; [ quickshell jq ]);
   dnd = script "dnd" ([ notif ] ++ (with pkgs; [ jq pulseaudio gnugrep ]));
@@ -14,18 +15,16 @@ in
 {
   home.packages = [ notif dnd shot media pkgs.libnotify pkgs.playerctl ];
 
-  # Banners, the pane and the notification server: ./quickshell/shell.qml.
   programs.quickshell = {
     enable = true;
-    configs.shell = ./quickshell;
+    configs.shell = ../quickshell;
     activeConfig = "shell";
     systemd.enable = true;
   };
   systemd.user.services.quickshell.Unit.PartOf = [ "graphical-session.target" ];
   systemd.user.tmpfiles.rules = [ "d %h/.local/state/notifications/img - - - -" ];
 
-  # Keeps Slack/Discord streams muted while DND is on. Supervised, so it
-  # comes back if pipewire-pulse restarts (`pactl subscribe` exits with it).
+  # Keeps Slack/Discord streams muted while DND is on.
   systemd.user.services.dnd-watch = {
     Unit = {
       Description = "Mute Slack/Discord sounds while DND is on";
@@ -40,7 +39,6 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
-  # Media keys act on the most recently active player.
   services.playerctld.enable = true;
 
   # Warn at 20%, critical at 10%, suspend at 5%.
