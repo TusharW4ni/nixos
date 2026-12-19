@@ -481,4 +481,13 @@ in
     enable = true;
     nix-direnv.enable = true;
   };
+
+  # Shell history in SQLite with a fuzzy TUI on Ctrl-R / Up. Its bash widgets
+  # bind via \C-x\C-_ macro chains, so they don't collide with the Enter
+  # (_llm_enter), Tab (fzf completion) or Ctrl-F binds in initExtra above.
+  # Local-only until `atuin login`/`atuin register` is run for sync.
+  programs.atuin = {
+    enable = true;
+    settings.update_check = false; # nix manages the version
+  };
 }
