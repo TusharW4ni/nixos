@@ -489,5 +489,8 @@ in
   programs.atuin = {
     enable = true;
     settings.update_check = false; # nix manages the version
+    # atuin 18.21 binds "?" to Atuin AI, which swallows the "? question"
+    # Claude chat in initExtra (_llm_enter).
+    flags = [ "--disable-ai" ];
   };
 }
