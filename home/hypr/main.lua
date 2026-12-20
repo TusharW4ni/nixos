@@ -114,7 +114,14 @@ end)
 hl.on("hyprland.start", function()
   -- Boot autologin (modules/desktop/session.nix) locks straight away, so the
   -- only password prompt is hyprlock, on every screen including the dock.
-  if os.getenv("HYPR_AUTOLOGIN") then hl.exec_cmd("hyprlock") end
+  -- The dock screen can miss hyprlock's first frame (same evdi stall as the
+  -- lid), so force a redraw once hyprlock is up.
+  -- ponytail: fixed 2s guess; raise it if the prompt still doesn't show.
+  if os.getenv("HYPR_AUTOLOGIN") then
+    hl.exec_cmd("hyprlock")
+    hl.timer(function() hl.dispatch(hl.dsp.force_renderer_reload()) end,
+      { timeout = 2000, type = "oneshot" })
+  end
   chrome_queue = startup_chrome
   hl.exec_cmd(chrome_queue[1].cmd)
   hl.exec_cmd("herdr-app", { workspace = 3 })
