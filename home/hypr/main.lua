@@ -109,6 +109,6 @@ end)
 hl.on("hyprland.start", function()
   chrome_queue = startup_chrome
   hl.exec_cmd(chrome_queue[1].cmd)
-  hl.exec_cmd("ghostty -e herdr", { workspace = 3 })
+  hl.exec_cmd("herdr-app", { workspace = 3 })
   hl.exec_cmd("obsidian", { workspace = 21 })
 end)
