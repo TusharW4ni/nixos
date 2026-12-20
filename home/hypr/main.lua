@@ -25,8 +25,13 @@ local function docked()
   return false
 end
 
+-- DisplayLink (evdi) outputs don't redraw after eDP-1 goes away: the dock
+-- screen stays blank until something forces a frame (a screenshot did).
 local function panel_off_if_docked()
-  if docked() then hl.monitor({ output = "eDP-1", disabled = true }) end
+  if not docked() then return end
+  hl.monitor({ output = "eDP-1", disabled = true })
+  hl.timer(function() hl.dispatch(hl.dsp.force_renderer_reload()) end,
+    { timeout = 500, type = "oneshot" })
 end
 
 -- Decide at config load so a reload with lid shut never flashes eDP-1 on.
@@ -107,6 +112,9 @@ hl.on("window.open", function(w)
 end)
 
 hl.on("hyprland.start", function()
+  -- Boot autologin (modules/desktop/session.nix) locks straight away, so the
+  -- only password prompt is hyprlock, on every screen including the dock.
+  if os.getenv("HYPR_AUTOLOGIN") then hl.exec_cmd("hyprlock") end
   chrome_queue = startup_chrome
   hl.exec_cmd(chrome_queue[1].cmd)
   hl.exec_cmd("herdr-app", { workspace = 3 })

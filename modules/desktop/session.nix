@@ -2,10 +2,17 @@
   # Session plumbing for the Hyprland-only desktop. Replaces plasma.nix on the
   # vivobook and re-adds what Plasma used to turn on implicitly.
 
-  # Login: greetd + tuigreet, a black text login on tty1 that starts Hyprland.
+  # Login: at boot greetd autologins straight into Hyprland, which runs hyprlock
+  # first (HYPR_AUTOLOGIN, see home/hypr/main.lua). A text greeter can't draw on
+  # the DisplayLink dock monitor (evdi has no console), so the lid had to be
+  # opened to log in. After logout, tuigreet on tty1 is the fallback.
   services.greetd = {
     enable = true;
     useTextGreeter = true; # keep boot messages from drawing over the greeter
+    settings.initial_session = {
+      user = "tushar";
+      command = "${pkgs.coreutils}/bin/env HYPR_AUTOLOGIN=1 ${config.programs.hyprland.package}/bin/start-hyprland";
+    };
     settings.default_session.command = builtins.concatStringsSep " " [
       "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks"
       "--cmd ${config.programs.hyprland.package}/bin/start-hyprland"
@@ -24,6 +31,8 @@
 
   # PAM service for the lock screen; without it hyprlock can't unlock.
   programs.hyprlock.enable = true;
+  # Autologin skips the login password, so hyprlock's unlock opens the keyring.
+  security.pam.services.hyprlock.enableGnomeKeyring = true;
 
   # Services Plasma turned on implicitly.
   services.upower.enable = true;
