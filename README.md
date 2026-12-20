@@ -10,7 +10,7 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 |---|---|
 | **User CLI / desktop packages** | `home/packages.nix` |
 | **System-wide packages (both hosts)** | `hosts/common/default.nix` |
-| **Single-package fast bumps & overrides** (`claude-code`, `discord`, `neovim`) | `overlays/default.nix` (inputs in `flake.nix`) |
+| **Single-package fast bumps & overrides** (`claude-code`, `neovim`) | `overlays/default.nix` (inputs in `flake.nix`) |
 | **Custom local packages & patches** (`herdr`, `opencode`, `slk`) | `pkgs/` |
 | **Host-specific OS config & modules** | `hosts/nixos-vivobook/default.nix` or `hosts/latitude7490/default.nix` |
 | **Shared OS modules** (boot, audio, networking, secrets, docker, …) | `modules/system/` |
@@ -34,7 +34,7 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 ```
 nixos-config/
 ├── flake.nix                  # Inputs + mkHost builder for nixos-vivobook & latitude7490
-├── overlays/default.nix       # claude-code, neovim nightly, and Discord build_info override
+├── overlays/default.nix       # claude-code and neovim nightly
 ├── lib/theme.nix              # Single source of truth: pure-black palette, fonts, cursor, Waybar signals
 ├── hosts/
 │   ├── common/default.nix     # Shared OS modules, tushar user, systemPackages, nix.gc
@@ -106,7 +106,6 @@ sudo nixos-rebuild switch --rollback
 
 ```bash
 ns -u nixpkgs-claude        # Bump claude-code only
-ns -u nixpkgs-discord       # Bump discord only
 ns -u neovim                # Bump Neovim nightly only
 ns -u herdr                 # Bump herdr flake input + pkgs/herdr-{core,app}.nix tarballs
 ns -u collie                # Bump collie PWA only
@@ -127,4 +126,4 @@ bash tests/hub-test.sh
 
 ### Active Workarounds (`ponytail:` comments)
 
-Search `# ponytail:` for temporary overrides and their exact removal triggers (e.g., `overlays/default.nix` Discord `build_info.json` patch has an automatic `lib.warnIf` when nixpkgs fixes it upstream).
+Search `# ponytail:` for temporary overrides and their exact removal triggers.

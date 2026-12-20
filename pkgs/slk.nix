@@ -3,7 +3,8 @@
 # slk: keyboard-driven Slack TUI (bubbletea). Not in nixpkgs; upstream ships
 # a flake pinned to its own nixpkgs, so we build from source against ours.
 # Bump version + hashes to update. Auth: `slk --add-workspace` reads the
-# session from the Slack desktop app (installed in home/tushar.nix).
+# session from the Slack desktop app, which is no longer installed (Slack runs
+# in Chrome); install it temporarily to add a workspace.
 buildGoModule rec {
   pname = "slk";
   version = "0.29.0";

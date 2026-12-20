@@ -34,10 +34,8 @@
 
     # Single-package fast-bump inputs (wired in overlays/default.nix):
     #   `ns -u nixpkgs-claude`  -> bumps claude-code alone
-    #   `ns -u nixpkgs-discord` -> bumps discord alone (refuses to start if old)
     #   `ns -u neovim`          -> bumps Neovim nightly (libghostty-vt :terminal)
     nixpkgs-claude.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-discord.url = "github:NixOS/nixpkgs/nixos-unstable";
     neovim.url = "github:nix-community/neovim-nightly-overlay";
   };
 

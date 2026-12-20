@@ -85,10 +85,30 @@ hl.layer_rule({ name = "notif-pane-no-anim", match = { namespace = "notif-pane" 
 hl.workspace_rule({ workspace = "1", monitor = "HDMI-A-1", default = true })
 hl.workspace_rule({ workspace = "2", monitor = "eDP-1", default = true })
 
+-- Every Chrome window (herdr-office's --app window too) belongs to one Chrome
+-- process, so exec_cmd's workspace rule (matched by PID) can't place them.
+-- Open them one at a time and move each new matching window to its workspace.
+-- Armed only in hyprland.start, so a config reload can't grab later windows.
+local chrome = "google-chrome-stable --profile-directory=Default"
+local chrome_queue = {}
+local startup_chrome = {
+  { ws = 2, class = "^google%-chrome$", cmd = chrome },
+  { ws = 11, class = "^google%-chrome$",
+    cmd = chrome .. " --new-window https://app.slack.com/client https://discord.com/app" },
+  { ws = 1, class = "^chrome%-127%.0%.0%.1__", cmd = os.getenv("HOME") .. "/p/herdr-office/bin/herdr-office" },
+}
+
+hl.on("window.open", function(w)
+  local job = chrome_queue[1]
+  if not (job and w and w.class:match(job.class)) then return end
+  table.remove(chrome_queue, 1)
+  hl.dispatch(hl.dsp.window.move({ workspace = job.ws, window = "address:" .. w.address, follow = false }))
+  if chrome_queue[1] then hl.exec_cmd(chrome_queue[1].cmd) end
+end)
+
 hl.on("hyprland.start", function()
-  hl.exec_cmd("ghostty -e herdr", { workspace = 1 })
-  hl.exec_cmd("google-chrome-stable --profile-directory=Default", { workspace = 2 })
-  hl.exec_cmd("slack", { workspace = 3, float = true })
-  hl.exec_cmd("discord", { workspace = 3, float = true })
-  hl.exec_cmd("obsidian", { workspace = 4 })
+  chrome_queue = startup_chrome
+  hl.exec_cmd(chrome_queue[1].cmd)
+  hl.exec_cmd("ghostty -e herdr", { workspace = 3 })
+  hl.exec_cmd("obsidian", { workspace = 21 })
 end)

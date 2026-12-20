@@ -33,8 +33,6 @@ in
     playwright-test
 
     # --- Desktop & creative apps ---
-    discord
-    slack
     obsidian
     (anki.withAddons [ ankiAddons.anki-connect ])
     freecad
