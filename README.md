@@ -11,7 +11,7 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 | **User CLI / desktop packages** | `home/packages.nix` |
 | **System-wide packages (both hosts)** | `hosts/common/default.nix` |
 | **Single-package fast bumps & overrides** (`claude-code`, `discord`, `neovim`) | `overlays/default.nix` (inputs in `flake.nix`) |
-| **Custom local packages & patches** (`herdr`, `opencode`, `claude-sync`, `slk`) | `pkgs/` |
+| **Custom local packages & patches** (`herdr`, `opencode`, `slk`) | `pkgs/` |
 | **Host-specific OS config & modules** | `hosts/nixos-vivobook/default.nix` or `hosts/latitude7490/default.nix` |
 | **Shared OS modules** (boot, audio, networking, secrets, docker, …) | `modules/system/` |
 | **Desktop OS modules** (Hyprland, fonts, greetd, steam, wivrn, displaylink) | `modules/desktop/` |
@@ -56,8 +56,8 @@ nixos-config/
 │   ├── quickshell/            # shell.qml, Card.qml
 │   ├── hub/                   # lib.sh, hub.sh
 │   └── scripts/               # Standalone shell scripts (nixos-switch, notif, dnd, media, mic, svc, shot, ql)
-├── pkgs/                      # Custom derivations & patches (herdr-core/app, opencode, claude-sync, slk, waybar/hyprlock patches)
-├── secrets/                   # agenix encrypted secrets (tushar-pw, claude-sync, rclone-gdrive)
+├── pkgs/                      # Custom derivations & patches (herdr-core/app, opencode, slk, waybar/hyprlock patches)
+├── secrets/                   # agenix encrypted secrets (tushar-pw, rclone-gdrive)
 └── tests/                     # Shell unit tests (media-test.sh, hub-test.sh)
 ```
 

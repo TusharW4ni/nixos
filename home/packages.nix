@@ -48,7 +48,6 @@ in
     inputs.collie.packages.${system}.collie
     (pkgs.callPackage ../pkgs/herdr-app.nix { herdr-core = herdrCore; })
     herdrCore
-    (pkgs.callPackage ../pkgs/claude-sync.nix { })
     (pkgs.callPackage ../pkgs/slk.nix { })
   ];
 }

@@ -3,8 +3,6 @@ let
 in
 {
   "tushar-pw.age".publicKeys = [ tushar ];
-  "claude-sync-config.age".publicKeys = [ tushar ];
-  "claude-sync-age-key.age".publicKeys = [ tushar ];
   # Google Drive (rclone): OAuth client secret + one token per account.
   "rclone-gdrive-client-secret.age".publicKeys = [ tushar ];
   "rclone-gdrive-personal-token.age".publicKeys = [ tushar ]; # reachtusharwani@gmail.com
