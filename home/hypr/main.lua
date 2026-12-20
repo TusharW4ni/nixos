@@ -25,13 +25,21 @@ local function docked()
   return false
 end
 
--- DisplayLink (evdi) outputs don't redraw after eDP-1 goes away: the dock
--- screen stays blank until something forces a frame (a screenshot did).
+-- DisplayLink (evdi) stall: disabling eDP-1 also modesets DVI-I-1 mid
+-- page-flip, aquamarine drops the late flip event as stale, the next commit
+-- gets EBUSY, and the dock screen stops repainting. A screencopy renders a
+-- fresh frame without a modeset and unsticks it; force_renderer_reload
+-- modesets again and hits the same race. So: a throwaway screenshot.
+-- ponytail: fixed delays; raise them if the dock screen still sticks.
+local function unstick_dock(ms)
+  hl.timer(function() hl.exec_cmd("grim - >/dev/null") end,
+    { timeout = ms, type = "oneshot" })
+end
+
 local function panel_off_if_docked()
   if not docked() then return end
   hl.monitor({ output = "eDP-1", disabled = true })
-  hl.timer(function() hl.dispatch(hl.dsp.force_renderer_reload()) end,
-    { timeout = 500, type = "oneshot" })
+  unstick_dock(1000)
 end
 
 -- Decide at config load so a reload with lid shut never flashes eDP-1 on.
@@ -115,12 +123,10 @@ hl.on("hyprland.start", function()
   -- Boot autologin (modules/desktop/session.nix) locks straight away, so the
   -- only password prompt is hyprlock, on every screen including the dock.
   -- The dock screen can miss hyprlock's first frame (same evdi stall as the
-  -- lid), so force a redraw once hyprlock is up.
-  -- ponytail: fixed 2s guess; raise it if the prompt still doesn't show.
+  -- lid), so unstick it once hyprlock is up.
   if os.getenv("HYPR_AUTOLOGIN") then
     hl.exec_cmd("hyprlock")
-    hl.timer(function() hl.dispatch(hl.dsp.force_renderer_reload()) end,
-      { timeout = 2000, type = "oneshot" })
+    unstick_dock(2000)
   end
   chrome_queue = startup_chrome
   hl.exec_cmd(chrome_queue[1].cmd)
