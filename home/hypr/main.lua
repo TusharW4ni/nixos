@@ -77,17 +77,7 @@ hl.config({
       inactive_border = "rgb(000000)", -- focused-only: same as the background
     },
   },
-  decoration = {
-    rounding = 0,
-    -- Soft halo on the focused window only; see the focus sweep below.
-    glow = {
-      enabled = true,
-      range = 14,
-      render_power = 3,
-      color = "rgba(e6e6e655)",          -- colors.fg at ~33%
-      color_inactive = "rgba(00000000)",
-    },
-  },
+  decoration = { rounding = 0 },
   cursor = { enable_hyprcursor = false },
   misc = {
     background_color = 0xff000000,
@@ -120,9 +110,9 @@ hl.on("keybinds.submap", function(name)
   set_active_border(in_mode and border.mode or border.idle)
 end)
 
--- Focus sweep into glow: a bright band runs once around the newly focused
--- window's border (borderangle, style "once"), then the border settles back to
--- solid grey while the glow fades in (fadeGlow). Modes own the border: no sweep.
+-- Focus sweep: a bright band runs once around the newly focused window's
+-- border (borderangle, style "once"), then the border settles back to solid
+-- grey. Modes own the border: no sweep.
 hl.on("window.active", function()
   if in_mode then return end
   set_active_border(border.sweep)
