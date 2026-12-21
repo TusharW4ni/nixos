@@ -77,7 +77,7 @@ hl.config({
       inactive_border = "rgb(1c1c1c)", -- lib/theme.nix colors.bgSelection
     },
   },
-  decoration = { rounding = 6 },
+  decoration = { rounding = 0 },
   cursor = { enable_hyprcursor = false },
   misc = {
     background_color = 0xff000000,
