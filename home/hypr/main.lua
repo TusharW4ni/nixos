@@ -120,9 +120,10 @@ hl.on("window.active", function()
   settle = hl.timer(function()
     settle = nil
     if not in_mode then set_active_border(border.idle) end
-  end, { timeout = 450, type = "oneshot" })
+  end, { timeout = 1600, type = "oneshot" }) -- just after the 1.5 s sweep ends
 end)
-hl.animation({ leaf = "borderangle", enabled = true, speed = 6, bezier = "default", style = "once" })
+hl.curve("sweep", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } }) -- ease in-out
+hl.animation({ leaf = "borderangle", enabled = true, speed = 15, bezier = "sweep", style = "once" })
 
 for _, leaf in ipairs({ "workspaces", "workspacesIn", "workspacesOut" }) do
   hl.animation({ leaf = leaf, enabled = false, speed = 1, bezier = "default" })
