@@ -77,7 +77,17 @@ hl.config({
       inactive_border = "rgb(000000)", -- focused-only: same as the background
     },
   },
-  decoration = { rounding = 0 },
+  decoration = {
+    rounding = 0,
+    -- Soft halo on the focused window only; see the focus sweep below.
+    glow = {
+      enabled = true,
+      range = 14,
+      render_power = 3,
+      color = "rgba(e6e6e655)",          -- colors.fg at ~33%
+      color_inactive = "rgba(00000000)",
+    },
+  },
   cursor = { enable_hyprcursor = false },
   misc = {
     background_color = 0xff000000,
@@ -96,13 +106,33 @@ local lone_border = hl.window_rule({
   border_color = "rgb(000000)",
 })
 hl.window_rule({ name = "recording-border", match = { tag = "rec" }, border_color = "rgb(ff8080)" }) -- colors.crit
+local border = {
+  idle = "rgb(5c5c5c)", -- colors.muted
+  mode = "rgb(f5a524)", -- colors.warn
+  sweep = { colors = { "rgb(5c5c5c)", "rgb(ffffff)", "rgb(5c5c5c)" }, angle = 45 },
+}
+local in_mode, settle = false, nil
+local function set_active_border(c) hl.config({ general = { col = { active_border = c } } }) end
+
 hl.on("keybinds.submap", function(name)
-  local mode = name ~= ""
-  lone_border:set_enabled(not mode)
-  hl.config({ general = { col = {
-    active_border = mode and "rgb(f5a524)" or "rgb(5c5c5c)", -- colors.warn / colors.muted
-  } } })
+  in_mode = name ~= ""
+  lone_border:set_enabled(not in_mode)
+  set_active_border(in_mode and border.mode or border.idle)
 end)
+
+-- Focus sweep into glow: a bright band runs once around the newly focused
+-- window's border (borderangle, style "once"), then the border settles back to
+-- solid grey while the glow fades in (fadeGlow). Modes own the border: no sweep.
+hl.on("window.active", function()
+  if in_mode then return end
+  set_active_border(border.sweep)
+  if settle then settle:set_enabled(false) end
+  settle = hl.timer(function()
+    settle = nil
+    if not in_mode then set_active_border(border.idle) end
+  end, { timeout = 450, type = "oneshot" })
+end)
+hl.animation({ leaf = "borderangle", enabled = true, speed = 6, bezier = "default", style = "once" })
 
 for _, leaf in ipairs({ "workspaces", "workspacesIn", "workspacesOut" }) do
   hl.animation({ leaf = leaf, enabled = false, speed = 1, bezier = "default" })

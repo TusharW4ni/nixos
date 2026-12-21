@@ -111,8 +111,9 @@ if [ "$AUTO_COMMIT" = 1 ] && [ -n "$(git status --porcelain)" ]; then
   COMMITTED=1
 fi
 
-# Prompt for sudo password before nom takes over the terminal.
-sudo -v
+# Prompt for sudo password before nom takes over the terminal. `sudo -v` asks
+# even with NOPASSWD (the wheel rule still wants one), so try -n first.
+sudo -n true 2>/dev/null || sudo -v
 
 sudo nixos-rebuild "$ACTION" --flake "$CONFIG_DIR#$HOST" \
   --log-format internal-json -v "${EXTRA_ARGS[@]}" |& nom --json
