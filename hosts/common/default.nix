@@ -24,6 +24,10 @@
     # activation. Contains the output of `mkpasswd -m sha-512`.
     hashedPasswordFile = config.age.secrets.tushar-pw.path;
   };
+  
+  services.udev.extraRules = ''
+    SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", MODE="0666"
+  '';
 
   # Prevent silently-lockable accounts: fail the build if a normal user
   # has no declarative password set.
