@@ -18,7 +18,7 @@
   users.users.tushar = {
     isNormalUser = true;
     description = "tushar";
-    extraGroups = [ "networkmanager" "wheel" "docker" ];
+    extraGroups = [ "networkmanager" "wheel" "docker" "dialout" ];
 
     # Decrypted from secrets/tushar-pw.age into /run/agenix/tushar-pw at
     # activation. Contains the output of `mkpasswd -m sha-512`.
