@@ -3,7 +3,12 @@
 # System-level enable lives in modules/desktop/hyprland.nix.
 { pkgs, theme, ... }:
 let
-  # Toggle screen recording (`screenrec region|monitor|status`).
+  # Toggle screen recording (`screenrec region|monitor|window|status`).
+  # window: records the focused window's rectangle, fixed at start, and tags
+  # it "rec" so main.lua draws its border red until the recording stops.
+  # ponytail: wf-recorder has no window capture, so a workspace switch or a
+  # window moved over that rectangle is recorded too; real window capture
+  # needs the portal (gpu-screen-recorder -w portal) if that ever matters.
   screenrec = pkgs.writeShellScriptBin "screenrec" ''
     if pid=$(pgrep -xo wf-recorder); then
       if [ "$1" = status ]; then
@@ -21,8 +26,16 @@ let
     case "$1" in
       region) geom=$(slurp) || exit 0
               $rec -g "$geom" ;;
+      window)
+        read -r addr geom < <(hyprctl -j activewindow \
+          | jq -r 'select(.address) | "\(.address) \(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
+        [ -n "$addr" ] || exit 0
+        tag() { hyprctl eval "hl.dispatch(hl.dsp.window.tag({ tag = '$1rec', window = 'address:$addr' }))" >/dev/null; }
+        tag +
+        $rec -g "$geom"
+        tag - ;;
       monitor) $rec -o "$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')" ;;
-      *) echo "usage: screenrec region|monitor|status" >&2; exit 1 ;;
+      *) echo "usage: screenrec region|monitor|window|status" >&2; exit 1 ;;
     esac
     exec shotcut "$file"
   '';

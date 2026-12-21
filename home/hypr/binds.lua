@@ -135,6 +135,7 @@ bind("Print", run("shot monitor"), "Screenshot monitor")
 bind(mod .. " + S", run("shot monitor"), "Screenshot monitor")
 bind(mod .. " + SHIFT + R", run("screenrec region"), "Record region")
 bind(mod .. " + R", run("screenrec monitor"), "Record monitor")
+bind(mod .. " + CTRL + R", run("screenrec window"), "Record focused window (red border, stays on it)")
 
 -- Notifications
 bind(mod .. " + D", run("dnd"), "Toggle do not disturb")

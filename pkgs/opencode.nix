@@ -3,14 +3,14 @@
 # OpenCode V2 from the release tarball; nixpkgs still ships 1.x, which rejects
 # the V2 `permissions` ruleset in project opencode.json files.
 # ponytail: drop this and use pkgs.opencode once nixpkgs reaches 2.x.
-# Bump: version + the opencode-linux-x64.tar.gz line of the release's SHA256SUMS.
+# Bump: `ns -u opencode` (version + tarball sha256 from the latest GitHub release).
 stdenv.mkDerivation rec {
   pname = "opencode";
-  version = "2.5.1";
+  version = "2.6.6";
 
   src = fetchurl {
     url = "https://github.com/sst/opencode/releases/download/v${version}/opencode-linux-x64.tar.gz";
-    sha256 = "44fb9fb3de611c98ea42a1f5b5fc016952044f69afafd392b86f867b64291def";
+    sha256 = "66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e";
   };
   sourceRoot = ".";
 

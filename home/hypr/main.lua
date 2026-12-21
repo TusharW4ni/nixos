@@ -74,7 +74,7 @@ hl.config({
     resize_on_border = true,
     col = {
       active_border = "rgb(5c5c5c)",   -- lib/theme.nix colors.muted
-      inactive_border = "rgb(1c1c1c)", -- lib/theme.nix colors.bgSelection
+      inactive_border = "rgb(000000)", -- focused-only: same as the background
     },
   },
   decoration = { rounding = 0 },
@@ -85,6 +85,24 @@ hl.config({
     disable_splash_rendering = true,
   },
 })
+
+-- Border state. The width never changes (no re-tiling); only colors do.
+-- A lone tiled window hides its border (black), modes turn it amber, and
+-- `screenrec window` tags the recorded window "rec" (red until it stops).
+-- Later rules win, so the recording border shows on a lone window too.
+local lone_border = hl.window_rule({
+  name = "lone-window-border",
+  match = { float = false, workspace = "w[tv1]" },
+  border_color = "rgb(000000)",
+})
+hl.window_rule({ name = "recording-border", match = { tag = "rec" }, border_color = "rgb(ff8080)" }) -- colors.crit
+hl.on("keybinds.submap", function(name)
+  local mode = name ~= ""
+  lone_border:set_enabled(not mode)
+  hl.config({ general = { col = {
+    active_border = mode and "rgb(f5a524)" or "rgb(5c5c5c)", -- colors.warn / colors.muted
+  } } })
+end)
 
 for _, leaf in ipairs({ "workspaces", "workspacesIn", "workspacesOut" }) do
   hl.animation({ leaf = leaf, enabled = false, speed = 1, bezier = "default" })
