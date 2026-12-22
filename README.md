@@ -105,7 +105,7 @@ sudo nixos-rebuild switch --rollback
 ### Bump Packages Without Updating All of Nixpkgs
 
 ```bash
-ns -u nixpkgs-claude        # Bump claude-code only
+ns -u llm-agents            # Bump claude-code only
 ns -u neovim                # Bump Neovim nightly only
 ns -u herdr                 # Bump herdr flake input + pkgs/herdr-{core,app}.nix tarballs
 ns -u collie                # Bump collie PWA only
