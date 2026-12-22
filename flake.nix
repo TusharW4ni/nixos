@@ -33,7 +33,7 @@
     collie.url = "github:AltanS/collie";
 
     # Single-package fast-bump inputs (wired in overlays/default.nix):
-    #   `ns -u llm-agents`      -> bumps claude-code alone (numtide, daily builds)
+    #   `ns -u llm-agents`      -> bumps claude-code/omp/opencode/pi (numtide, daily)
     #   `ns -u neovim`          -> bumps Neovim nightly (libghostty-vt :terminal)
     # No nixpkgs follows: keeps cache.numtide.com hits (hosts/common/default.nix).
     llm-agents.url = "github:numtide/llm-agents.nix";

@@ -5,7 +5,7 @@
 #   nixos-switch --diff                 # build + show store package diff vs /run/current-system
 #   nixos-switch --host latitude7490    # target a specific flake host
 #   nixos-switch --no-commit            # switch without git commit/push
-#   nixos-switch -u [input...]          # bump named flake inputs (or all; `herdr`/`opencode` bump release tarballs)
+#   nixos-switch -u [input...]          # bump named flake inputs (or all; `herdr` bumps release tarballs)
 #   nixos-switch -- <extra args>        # pass remaining flags to nixos-rebuild
 set -eo pipefail
 
@@ -28,7 +28,7 @@ Usage: nixos-switch [options] [-- <nixos-rebuild args>]
   --diff                 Build + show store package diff vs /run/current-system
   --host <name>          Target a specific flake host (default: current hostname)
   --no-commit            Switch without git commit/push
-  -u, --update [in...]   Bump named flake inputs (or all; `herdr`/`opencode` bump release tarballs)
+  -u, --update [in...]   Bump named flake inputs (or all; `herdr` bumps release tarballs)
   -h, --help             Show this help
 EOF
       exit 0
@@ -69,25 +69,13 @@ bump_herdr() {
   done
 }
 
-# `opencode` is a release tarball in pkgs/opencode.nix, not a flake input.
-bump_opencode() {
-  local v h
-  read -r v h < <(curl -fsSL https://api.github.com/repos/sst/opencode/releases/latest \
-    | jq -r '[(.tag_name | ltrimstr("v")),
-              (.assets[] | select(.name == "opencode-linux-x64.tar.gz") | .digest | ltrimstr("sha256:"))] | @tsv')
-  [[ $v =~ ^[0-9]+(\.[0-9]+)*$ && $h =~ ^[0-9a-f]{64}$ ]] || { echo "opencode: bad release info" >&2; return 1; }
-  sed -i -E "s/^(  version = \")[^\"]*/\1$v/; s/^(    sha256 = \")[^\"]*/\1$h/" pkgs/opencode.nix
-  echo "opencode: $v"
-}
-
 wants() { [ ${#UPDATE_INPUTS[@]} -eq 0 ] || [[ " ${UPDATE_INPUTS[*]} " == *" $1 "* ]]; }
 
 if [ "$UPDATE" = 1 ]; then
   wants herdr && bump_herdr
-  wants opencode && bump_opencode
   FLAKE_INPUTS=()
-  for i in "${UPDATE_INPUTS[@]}"; do [ "$i" = opencode ] || FLAKE_INPUTS+=("$i"); done
-  # An empty list would update every input, so skip when only opencode was named.
+  for i in "${UPDATE_INPUTS[@]}"; do [ "$i" = herdr ] || FLAKE_INPUTS+=("$i"); done
+  # An empty list would update every input, so skip when only herdr was named.
   if [ ${#UPDATE_INPUTS[@]} -eq 0 ] || [ ${#FLAKE_INPUTS[@]} -gt 0 ]; then
     nix flake update "${FLAKE_INPUTS[@]}"
   fi

@@ -47,7 +47,6 @@
   # Log in with `opencode auth login`.
   programs.opencode = {
     enable = true;
-    package = pkgs.callPackage ../pkgs/opencode.nix { };
     settings = {
       autoupdate = false;
       # Amazon Ergo-1.0 on Bedrock (API key in ~/.local/share/opencode/auth.json; expires 2027-03-02).
