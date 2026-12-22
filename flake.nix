@@ -28,12 +28,8 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    herdr.url = "github:herdrdev/herdr/v0.9.0";
-    # Collie: phone PWA for herdr panes over Tailscale (`ns -u collie` to bump).
-    collie.url = "github:AltanS/collie";
-
     # Single-package fast-bump inputs (wired in overlays/default.nix):
-    #   `ns -u llm-agents`      -> bumps claude-code/omp/opencode/pi (numtide, daily)
+    #   `ns -u llm-agents`      -> bumps coding agents + herdr/collie (numtide, daily)
     #   `ns -u neovim`          -> bumps Neovim nightly (libghostty-vt :terminal)
     # No nixpkgs follows: keeps cache.numtide.com hits (hosts/common/default.nix).
     llm-agents.url = "github:numtide/llm-agents.nix";

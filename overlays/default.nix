@@ -1,7 +1,7 @@
 # Flake package overlays: single-input fast-bump pins and upstream workarounds.
 #
 # Why separate nixpkgs inputs exist:
-#   - llm-agents      -> `ns -u llm-agents` bumps claude-code, omp, opencode, pi together
+#   - llm-agents      -> `ns -u llm-agents` bumps claude-code, omp, opencode, pi, herdr*, collie together
 #   - neovim          -> `ns -u neovim` bumps Neovim nightly (libghostty-vt :terminal)
 { inputs }:
 final: prev:
@@ -10,7 +10,7 @@ let
   llm = inputs.llm-agents.packages.${system};
 in
 {
-  inherit (llm) claude-code omp opencode;
+  inherit (llm) claude-code omp opencode herdr herdr-core herdr-app collie;
   pi-coding-agent = llm.pi;
 
   # Nightly package already ships the nvim.desktop compat copy that

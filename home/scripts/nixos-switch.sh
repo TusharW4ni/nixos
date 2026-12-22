@@ -5,7 +5,7 @@
 #   nixos-switch --diff                 # build + show store package diff vs /run/current-system
 #   nixos-switch --host latitude7490    # target a specific flake host
 #   nixos-switch --no-commit            # switch without git commit/push
-#   nixos-switch -u [input...]          # bump named flake inputs (or all; `herdr` bumps release tarballs)
+#   nixos-switch -u [input...]          # bump named flake inputs (or all)
 #   nixos-switch -- <extra args>        # pass remaining flags to nixos-rebuild
 set -eo pipefail
 
@@ -28,7 +28,7 @@ Usage: nixos-switch [options] [-- <nixos-rebuild args>]
   --diff                 Build + show store package diff vs /run/current-system
   --host <name>          Target a specific flake host (default: current hostname)
   --no-commit            Switch without git commit/push
-  -u, --update [in...]   Bump named flake inputs (or all; `herdr` bumps release tarballs)
+  -u, --update [in...]   Bump named flake inputs (or all)
   -h, --help             Show this help
 EOF
       exit 0
@@ -56,29 +56,8 @@ done
 
 cd "$CONFIG_DIR"
 
-# `herdr` desktop app + core are release tarballs in pkgs/herdr-{app,core}.nix, not flake inputs.
-bump_herdr() {
-  local k f v h
-  for k in core app; do
-    f="pkgs/herdr-$k.nix"
-    read -r v h < <(curl -fsSL "https://releases.herdr.dev/$k/latest.json" \
-      | jq -r '[.version, .targets["linux-x86_64"].sha256] | @tsv')
-    [[ $v =~ ^[0-9]+(\.[0-9]+)*$ && $h =~ ^[0-9a-f]{64}$ ]] || { echo "herdr-$k: bad manifest" >&2; return 1; }
-    sed -i -E "s/^(  version = \")[^\"]*/\1$v/; s/^(    sha256 = \")[^\"]*/\1$h/" "$f"
-    echo "herdr-$k: $v"
-  done
-}
-
-wants() { [ ${#UPDATE_INPUTS[@]} -eq 0 ] || [[ " ${UPDATE_INPUTS[*]} " == *" $1 "* ]]; }
-
 if [ "$UPDATE" = 1 ]; then
-  wants herdr && bump_herdr
-  FLAKE_INPUTS=()
-  for i in "${UPDATE_INPUTS[@]}"; do [ "$i" = herdr ] || FLAKE_INPUTS+=("$i"); done
-  # An empty list would update every input, so skip when only herdr was named.
-  if [ ${#UPDATE_INPUTS[@]} -eq 0 ] || [ ${#FLAKE_INPUTS[@]} -gt 0 ]; then
-    nix flake update "${FLAKE_INPUTS[@]}"
-  fi
+  nix flake update "${UPDATE_INPUTS[@]}"
 fi
 
 if [ "$ACTION" = "diff" ]; then

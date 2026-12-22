@@ -1,10 +1,6 @@
 # User-scoped packages installed for `tushar` across all hosts.
 # System-wide packages live in hosts/common/default.nix.
-{ pkgs, inputs, ... }:
-let
-  system = pkgs.stdenv.hostPlatform.system;
-  herdrCore = pkgs.callPackage ../pkgs/herdr-core.nix { };
-in
+{ pkgs, ... }:
 {
   home.packages = with pkgs; [
     # --- Core CLI & media utilities ---
@@ -40,11 +36,11 @@ in
     antigravity-ide # unfree VS Code fork (`ns -u nixpkgs` to bump)
     z-library-desktop
 
-    # --- Coding agents & local custom packages (pkgs/) ---
+    # --- Coding agents (llm-agents overlay, overlays/default.nix) ---
     pi-coding-agent # also drives treechat.nvim via `pi --mode rpc`
-    inputs.herdr.packages.${system}.default
-    inputs.collie.packages.${system}.collie
-    (pkgs.callPackage ../pkgs/herdr-app.nix { herdr-core = herdrCore; })
-    herdrCore
+    herdr
+    herdr-app
+    herdr-core # `hc`; herdr-app also finds it on its own PATH
+    collie # phone PWA for herdr panes over Tailscale
   ];
 }

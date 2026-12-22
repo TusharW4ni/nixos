@@ -11,7 +11,7 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 | **User CLI / desktop packages** | `home/packages.nix` |
 | **System-wide packages (both hosts)** | `hosts/common/default.nix` |
 | **Single-package fast bumps & overrides** (`claude-code`, `neovim`) | `overlays/default.nix` (inputs in `flake.nix`) |
-| **Custom local packages & patches** (`herdr`) | `pkgs/` |
+| **Local patches** (`waybar`, `hyprlock`) | `pkgs/` |
 | **Host-specific OS config & modules** | `hosts/nixos-vivobook/default.nix` or `hosts/latitude7490/default.nix` |
 | **Shared OS modules** (boot, audio, networking, secrets, docker, …) | `modules/system/` |
 | **Desktop OS modules** (Hyprland, fonts, greetd, steam, wivrn, displaylink) | `modules/desktop/` |
@@ -56,7 +56,7 @@ nixos-config/
 │   ├── quickshell/            # shell.qml, Card.qml
 │   ├── hub/                   # lib.sh, hub.sh
 │   └── scripts/               # Standalone shell scripts (nixos-switch, notif, dnd, media, mic, svc, shot, ql)
-├── pkgs/                      # Custom derivations & patches (herdr-core/app, waybar/hyprlock patches)
+├── pkgs/                      # Local patches (waybar, hyprlock)
 ├── secrets/                   # agenix encrypted secrets (tushar-pw, rclone-gdrive)
 └── tests/                     # Shell unit tests (media-test.sh, hub-test.sh)
 ```
@@ -105,11 +105,9 @@ sudo nixos-rebuild switch --rollback
 ### Bump Packages Without Updating All of Nixpkgs
 
 ```bash
-ns -u llm-agents            # Bump claude-code, omp, opencode, pi
+ns -u llm-agents            # Bump claude-code, omp, opencode, pi, herdr*, collie
 ns -u neovim                # Bump Neovim nightly only
-ns -u herdr                 # Bump herdr flake input + pkgs/herdr-{core,app}.nix tarballs
-ns -u collie                # Bump collie PWA only
-ns -u                       # Bump everything (all flake inputs + herdr tarballs)
+ns -u                       # Bump everything (all flake inputs)
 ```
 
 ### Run Unit Tests
