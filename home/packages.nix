@@ -18,6 +18,21 @@
     # Wayland clipboard provider; required for nvim clipboard=unnamedplus (`+` register).
     wl-clipboard
 
+    # --- Common tools that scripts and coding agents expect on PATH ---
+    file
+    openssl
+    bc
+    sqlite
+    mariadb.client # `mysql`
+    dnsutils       # dig, nslookup
+    psmisc         # killall, fuser, pstree
+    usbutils       # lsusb
+    # Only pactl: the full package adds pulseaudio units that compete with PipeWire.
+    (writeShellScriptBin "pactl" ''exec ${pulseaudio}/bin/pactl "$@"'')
+    imagemagick
+    poppler-utils  # pdftotext, pdfinfo
+    ssm-session-manager-plugin # AWS DB tunnels
+
     # --- Toolchains & cloud CLIs ---
     clang
     clang-tools # clangd, clang-format, clang-tidy
