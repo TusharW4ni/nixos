@@ -8,6 +8,7 @@
     jq
     ripgrep
     fd
+    lsof
     fzf # also used by Tab/Ctrl-F widgets in home/shell/bash.nix
     unzip
     img2pdf # lossless PNG/JPEG -> PDF
