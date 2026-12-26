@@ -158,16 +158,22 @@ bind("XF86MonBrightnessDown", run("brightnessctl set 5%-"), "Brightness down", h
 bind("CTRL + SHIFT + SPACE", hl.dsp.global("anomaly.hex:dictation"), "Dictate (Hex)")
 bind("CTRL + ALT + V", hl.dsp.global("anomaly.hex:paste-last"), "Paste last dictation (Hex)")
 
--- Chrome tab navigation: Ctrl+Alt+Left/Right -> Ctrl+PageUp/PageDown
-bind("CTRL + ALT + left", function()
-  local w = hl.get_active_window()
-  if w and w.class == "google-chrome" then
-    hl.dispatch(hl.dsp.send_shortcut({ mod = "CTRL", key = "Page_Up" }))
-  end
-end, "Previous tab (Chrome)")
-bind("CTRL + ALT + right", function()
-  local w = hl.get_active_window()
-  if w and w.class == "google-chrome" then
-    hl.dispatch(hl.dsp.send_shortcut({ mod = "CTRL", key = "Page_Down" }))
-  end
-end, "Next tab (Chrome)")
+-- Mac-style Chrome tab keys (Super as Cmd). Only combos no desktop bind uses:
+-- Super+1-9, [ ], C, L, R and N keep their desktop meaning in Chrome too.
+local function chrome(keys, mods, key, description)
+  bind(keys, function()
+    local w = hl.get_active_window()
+    if w and w.class == "google-chrome" then
+      hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = key }))
+    end
+  end, description .. " (Chrome)")
+end
+chrome(mod .. " + T", "CTRL", "T", "New tab")
+chrome(mod .. " + W", "CTRL", "W", "Close tab")
+chrome(mod .. " + SHIFT + T", "CTRL SHIFT", "T", "Reopen closed tab")
+for _, prefix in ipairs({ mod .. " + ALT + ", "CTRL + ALT + " }) do
+  chrome(prefix .. "left", "CTRL", "Page_Up", "Previous tab")
+  chrome(prefix .. "right", "CTRL", "Page_Down", "Next tab")
+end
+chrome(mod .. " + SHIFT + bracketleft", "CTRL", "Page_Up", "Previous tab")
+chrome(mod .. " + SHIFT + bracketright", "CTRL", "Page_Down", "Next tab")
