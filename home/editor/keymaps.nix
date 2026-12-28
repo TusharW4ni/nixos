@@ -15,6 +15,10 @@
     { mode = "n"; key = "<leader>tr"; action = "<cmd>MuxTermRename<cr>"; options.desc = "Rename terminal"; }
     { mode = "n"; key = "<leader>tq"; action = "<cmd>MuxTermKill<cr>"; options.desc = "Kill current terminal"; }
     { mode = "n"; key = "<leader>tz"; action = "<cmd>MuxZoom<cr>"; options.desc = "Toggle zoom window"; }
+    # --- Workspaces (tabs) ---
+    { mode = "n"; key = "<leader>t]"; action = "<cmd>tabnext<cr>"; options.desc = "Next tab"; }
+    { mode = "n"; key = "<leader>t["; action = "<cmd>tabprevious<cr>"; options.desc = "Previous tab"; }
+    { mode = "n"; key = "<leader>tc"; action = "<cmd>MuxTabClose<cr>"; options.desc = "Close tab"; }
 
     # --- Pane resizing ---
     { mode = "n"; key = "<C-Up>"; action = "<cmd>resize +2<cr>"; options.desc = "Increase pane height"; }
@@ -65,5 +69,12 @@
     key = "<leader>s${toString n}";
     action = "<cmd>MuxSwap ${toString n}<cr>";
     options.desc = "Swap with window ${toString n}";
+  }) [ 1 2 3 4 5 6 7 8 9 ]
+  # Jump to tab/workspace N.
+  ++ map (n: {
+    mode = "n";
+    key = "<leader>t${toString n}";
+    action = "<cmd>MuxTabJump ${toString n}<cr>";
+    options.desc = "Go to tab ${toString n}";
   }) [ 1 2 3 4 5 6 7 8 9 ];
 }

@@ -1,6 +1,6 @@
 # Neovim via Nixvim — split by concern so options, keymaps, plugins, and LSP/Lua
 # can be read and edited independently.
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, theme, ... }:
 let
   # Shell helper package for the mux terminal bridge (see mux-helper.sh): one
   # bash script symlinked under each command name (e, s, vs, t, vw, ...).
@@ -65,6 +65,7 @@ in {
       # 2 (not 3): mux prints the window number in every window's statusline.
       laststatus = 2;
       statusline = "%#StatusLineWin# W:%{v:lua.MuxWinNumber()} %#StatusLineFile# %{v:lua.MuxLabel()} ";
+      tabline = "%!v:lua.MuxTabline()";
       # Low enough that a single <Esc> in a terminal reaches the program quickly,
       # while <Esc><Esc> still exits terminal mode (mux.lua).
       timeoutlen = 300;
@@ -85,8 +86,13 @@ in {
     # ponytail: drop once those plugins switch to vim.nonnil.
     extraConfigLuaPre = "vim.F.if_nil = vim.nonnil";
 
-    # Neovim-as-multiplexer UX (terminals as windows, <Esc><Esc>, statusline helpers).
-    extraConfigLua = builtins.readFile ./mux.lua;
+    # Neovim-as-multiplexer UX (terminals as windows, <Esc><Esc>, statusline helpers)
+    # + pure-black theme. The palette comes from lib/theme.nix so nvim matches Ghostty.
+    extraConfigLua = ''
+      vim.g.mux_palette = vim.json.decode([[${builtins.toJSON theme.colors}]])
+      ${builtins.readFile ./theme.lua}
+      ${builtins.readFile ./mux.lua}
+    '';
 
     diagnostic.settings.virtual_text = true;
 
@@ -107,10 +113,5 @@ in {
       }
     ];
 
-    highlight = {
-      StatusLine.bg = "NONE";
-      StatusLineWin = { fg = "#7aa2f7"; bg = "NONE"; bold = true; };
-      StatusLineFile = { fg = "#c0caf5"; bg = "NONE"; };
-    };
   };
 }

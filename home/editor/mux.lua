@@ -14,6 +14,8 @@
 --   :MuxJump <n>            jump to window number n (tab-local)
 --   :MuxSwap <n>            swap current window's buffer with window n's
 --   :MuxZoom                toggle maximize current window (tmux-like zoom)
+--   :MuxTabJump <n>         jump to tab/workspace n
+--   :MuxTabClose            close current tab/workspace (terminal jobs survive hidden)
 --
 -- Shell bridge: inside a Neovim terminal, $NVIM points back at this server.
 -- The helper binaries (mux-helper.sh installed under the name of each command:
@@ -208,11 +210,30 @@ function M.swap(n)
   vim.api.nvim_win_set_buf(target, a)
 end
 
+function M.tab_jump(n)
+  local tabs = vim.api.nvim_list_tabpages()
+  if tabs[n] then
+    vim.api.nvim_set_current_tabpage(tabs[n])
+  end
+end
+
+function M.tab_close()
+  if #vim.api.nvim_list_tabpages() <= 1 then
+    notify("only one tab open — use :q to close the window", vim.log.levels.WARN)
+    return
+  end
+  vim.cmd("tabclose")
+end
+
 -- tmux-style zoom: toggle current window to fill the tab, then restore sizes.
 local zoom_state = nil
 
 function M.zoom()
   local win = vim.api.nvim_get_current_win()
+  if #vim.api.nvim_tabpage_list_wins(0) <= 1 then
+    notify("only one window in this tab — split first (<leader>ts / <leader>tv)", vim.log.levels.WARN)
+    return
+  end
   if zoom_state and zoom_state.win == win and vim.api.nvim_win_is_valid(win) then
     local restored = false
     if zoom_state.restore and zoom_state.restore ~= "" then
@@ -391,6 +412,39 @@ function _G.MuxLabel()
   return label
 end
 
+-- Custom tabline: same labels as the statusline (term: <name>, filename)
+-- instead of Neovim's raw term:// URIs. Used via 'tabline' in default.nix.
+local function buf_label(buf)
+  if vim.bo[buf].buftype == "terminal" then
+    return "term: " .. (vim.b[buf].mux_name or "term")
+  end
+  local name = vim.api.nvim_buf_get_name(buf)
+  local label
+  if name == "" then
+    label = "[No Name]"
+  else
+    label = vim.fn.fnamemodify(name, ":t")
+  end
+  if vim.bo[buf].modified then
+    label = label .. " [+]"
+  end
+  return label
+end
+
+function _G.MuxTabline()
+  local parts = {}
+  local cur = vim.api.nvim_get_current_tabpage()
+  for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+    local n = vim.api.nvim_tabpage_get_number(tab)
+    local win = vim.api.nvim_tabpage_get_win(tab)
+    local label = buf_label(vim.api.nvim_win_get_buf(win)):gsub("%%", "%%%%")
+    local hl = tab == cur and "%#TabLineSel#" or "%#TabLine#"
+    -- %N T ... %T makes the whole tab clickable.
+    parts[#parts + 1] = string.format("%s%%%dT %d %s %%T", hl, n, n, label)
+  end
+  return table.concat(parts) .. "%#TabLineFill#%="
+end
+
 -- Autocmds {{{
 local group = vim.api.nvim_create_augroup("Mux", { clear = true })
 
@@ -464,6 +518,15 @@ vim.api.nvim_create_user_command("MuxSwap", function(o)
 end, { nargs = 1, desc = "Swap buffer with window number" })
 
 vim.api.nvim_create_user_command("MuxZoom", M.zoom, { desc = "Toggle zoom current window" })
+
+vim.api.nvim_create_user_command("MuxTabJump", function(o)
+  local n = tonumber(o.args)
+  if n then
+    M.tab_jump(n)
+  end
+end, { nargs = 1, desc = "Jump to tab number" })
+
+vim.api.nvim_create_user_command("MuxTabClose", M.tab_close, { desc = "Close current tab" })
 
 -- Vimscript entry point for --remote-expr from shell helpers.
 vim.api.nvim_exec2([[
