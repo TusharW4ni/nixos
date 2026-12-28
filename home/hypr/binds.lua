@@ -171,9 +171,7 @@ end
 chrome(mod .. " + T", "CTRL", "T", "New tab")
 chrome(mod .. " + W", "CTRL", "W", "Close tab")
 chrome(mod .. " + SHIFT + T", "CTRL SHIFT", "T", "Reopen closed tab")
-for _, prefix in ipairs({ mod .. " + ALT + ", "CTRL + ALT + " }) do
-  chrome(prefix .. "left", "CTRL", "Page_Up", "Previous tab")
-  chrome(prefix .. "right", "CTRL", "Page_Down", "Next tab")
-end
+chrome(mod .. " + ALT + H", "CTRL", "Page_Up", "Previous tab")
+chrome(mod .. " + ALT + L", "CTRL", "Page_Down", "Next tab")
 chrome(mod .. " + SHIFT + bracketleft", "CTRL", "Page_Up", "Previous tab")
 chrome(mod .. " + SHIFT + bracketright", "CTRL", "Page_Down", "Next tab")
