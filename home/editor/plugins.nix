@@ -69,11 +69,7 @@ in
       };
     };
 
-    # --- Terminal & explorer ---
-    toggleterm = {
-      enable = true;
-      settings = { direction = "horizontal"; size = 15; };
-    };
+    # --- Explorer ---
     oil = {
       enable = true;
       settings = {

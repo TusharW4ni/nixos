@@ -6,34 +6,15 @@
     { mode = "n"; key = "<leader>on"; action = "<cmd>Obsidian new<cr>"; options.desc = "Obsidian new note"; }
     { mode = "n"; key = "<leader>os"; action = "<cmd>Obsidian quick_switch<cr>"; options.desc = "Obsidian quick switch"; }
 
-    # --- Terminals (toggleterm) ---
-    {
-      mode = "n";
-      key = "<leader>tt";
-      action.__raw = ''
-        function()
-          if #require("toggleterm.terminal").get_all() == 0 then
-            vim.cmd("ToggleTerm")
-          else
-            vim.cmd("ToggleTermToggleAll!")
-          end
-        end
-      '';
-      options.desc = "Toggle terminals";
-    }
-    { mode = "n"; key = "<leader>ts"; action = "<cmd>TermNew<cr>"; options.desc = "New terminal (side by side)"; }
-    {
-      mode = "n";
-      key = "<leader>tq";
-      action.__raw = ''
-        function()
-          local terms = require("toggleterm.terminal")
-          local id = terms.get_focused_id()
-          if id then terms.get(id):shutdown() end
-        end
-      '';
-      options.desc = "Close focused terminal";
-    }
+    # --- Terminals (mux: terminals are ordinary windows, see mux.lua) ---
+    { mode = "n"; key = "<leader>tt"; action = "<cmd>MuxTerm<cr>"; options.desc = "New terminal (current window)"; }
+    { mode = "n"; key = "<leader>ts"; action = "<cmd>MuxTermSplit<cr>"; options.desc = "New terminal (split below)"; }
+    { mode = "n"; key = "<leader>tv"; action = "<cmd>MuxTermVSplit<cr>"; options.desc = "New terminal (vsplit right)"; }
+    { mode = "n"; key = "<leader>tT"; action = "<cmd>MuxTermTab<cr>"; options.desc = "New terminal (new tab)"; }
+    { mode = "n"; key = "<leader>tl"; action = "<cmd>MuxTermPick<cr>"; options.desc = "Pick terminal"; }
+    { mode = "n"; key = "<leader>tr"; action = "<cmd>MuxTermRename<cr>"; options.desc = "Rename terminal"; }
+    { mode = "n"; key = "<leader>tq"; action = "<cmd>MuxTermKill<cr>"; options.desc = "Kill current terminal"; }
+    { mode = "n"; key = "<leader>tz"; action = "<cmd>MuxZoom<cr>"; options.desc = "Toggle zoom window"; }
 
     # --- Pane resizing ---
     { mode = "n"; key = "<C-Up>"; action = "<cmd>resize +2<cr>"; options.desc = "Increase pane height"; }
@@ -69,5 +50,20 @@
     key = "<C-${dir}>";
     action = "<C-\\><C-n><C-w>${dir}";
     options.desc = "Window ${dir}";
-  }) [ "h" "j" "k" "l" ];
+  }) [ "h" "j" "k" "l" ]
+  # Jump straight to window N. Normal mode only: in terminal mode <C-w> must
+  # stay available to the shell (word-delete), so double-Esc first.
+  ++ map (n: {
+    mode = "n";
+    key = "<C-w>${toString n}";
+    action = "<cmd>MuxJump ${toString n}<cr>";
+    options.desc = "Jump to window ${toString n}";
+  }) [ 1 2 3 4 5 6 7 8 9 ]
+  # Swap current window's buffer with window N.
+  ++ map (n: {
+    mode = "n";
+    key = "<leader>s${toString n}";
+    action = "<cmd>MuxSwap ${toString n}<cr>";
+    options.desc = "Swap with window ${toString n}";
+  }) [ 1 2 3 4 5 6 7 8 9 ];
 }

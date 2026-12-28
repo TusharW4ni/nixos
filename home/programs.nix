@@ -62,7 +62,14 @@
           });
         };
       };
-      model = "bedrock-runtime/global.amazon.ergo-1.0";
+      # model = "bedrock-runtime/global.amazon.ergo-1.0";
+      model = "openrouter/deepseek/deepseek-v4.1-flash-1214";
+      provider.openrouter = {
+        models."openrouter/deepseek/deepseek-v4.1-flash-1214".options.provider = {
+          sort = "throughput";
+          allow_fallbacks = true;
+        };
+      };
     };
     tui.theme = "system";
   };
