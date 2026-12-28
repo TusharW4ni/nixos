@@ -9,6 +9,7 @@
     ../desktop/hub.nix
     ../desktop/power.nix
     ../desktop/yazi.nix
+    ../desktop/sioyek.nix
     ../desktop/rclone.nix
   ];
 
