@@ -78,6 +78,33 @@ hl.config({
     },
   },
   decoration = { rounding = 0 },
+  group = {
+    groupbar = {
+      font_family = "Atkinson Hyperlegible Next",
+      font_size = 12,
+      font_weight_active = 600,
+      font_weight_inactive = 500,
+      height = 26,
+      gaps_in = 3,
+      gaps_out = 4,
+      indicator_height = 2,
+      rounding = 0,
+      text_padding = 8,
+      text_offset = 1,
+      render_titles = true,
+      scrolling = true,
+      col = {
+        active = "rgb(333333)",         -- colors.borderSubtle
+        inactive = "rgb(121212)",       -- colors.bgDim
+        locked_active = "rgb(f5a524)",  -- colors.warn
+        locked_inactive = "rgb(5c5c5c)", -- colors.muted
+      },
+      text_color = "rgb(ffffff)",               -- colors.fgBright
+      text_color_inactive = "rgb(a0a0a0)",      -- colors.fgMuted
+      text_color_locked_active = "rgb(000000)",
+      text_color_locked_inactive = "rgb(e6e6e6)", -- colors.fg
+    },
+  },
   cursor = { enable_hyprcursor = false },
   misc = {
     background_color = 0xff000000,
