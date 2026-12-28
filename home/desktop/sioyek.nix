@@ -4,6 +4,42 @@ let c = theme.colors;
 in {
   home.packages = [ pkgs.sioyek ];
 
+  # PDFs open in Sioyek by default. Keep the rest of the previous imperative
+  # ~/.config/mimeapps.list defaults alongside it.
+  xdg.mimeApps = {
+    enable = true;
+    associations.added = {
+      "x-scheme-handler/http" = "google-chrome.desktop";
+      "x-scheme-handler/https" = "google-chrome.desktop";
+      "text/html" = "google-chrome.desktop";
+      "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
+      "x-scheme-handler/heroic" = [
+        "com.heroicgameslauncher.hgl.desktop"
+        "heroic.desktop"
+      ];
+    };
+    defaultApplications = {
+      "application/pdf" = "sioyek.desktop";
+      "video/mp4" = "mpv.desktop";
+      "video/webm" = "mpv.desktop";
+      "video/x-matroska" = "mpv.desktop";
+      "video/quicktime" = "mpv.desktop";
+      "video/x-msvideo" = "mpv.desktop";
+      "video/mpeg" = "mpv.desktop";
+      "video/ogg" = "mpv.desktop";
+      "video/x-flv" = "mpv.desktop";
+      "video/3gpp" = "mpv.desktop";
+      "video/x-ms-wmv" = "mpv.desktop";
+      "video/x-m4v" = "mpv.desktop";
+      "x-scheme-handler/http" = "google-chrome.desktop";
+      "x-scheme-handler/https" = "google-chrome.desktop";
+      "text/html" = "google-chrome.desktop";
+      "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
+      "x-scheme-handler/heroic" = "com.heroicgameslauncher.hgl.desktop";
+      "x-scheme-handler/slack" = "slack.desktop";
+    };
+  };
+
   # Sioyek reads overrides from ~/.config/sioyek/prefs_user.config and
   # keys_user.config; defaults ship in the package's share/ directory.
   xdg.configFile."sioyek/prefs_user.config".text = ''

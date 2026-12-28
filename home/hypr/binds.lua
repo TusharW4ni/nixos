@@ -17,6 +17,7 @@ bind(mod .. " + Q", run("ghostty"), "Terminal")
 bind(mod .. " + SPACE", run("vicinae toggle"), "Launcher (apps, calc, f files, v clipboard, c Claude)")
 bind(mod .. " + SHIFT + V", run("vicinae deeplink vicinae://launch/clipboard/history"), "Clipboard history")
 bind(mod .. " + C", hl.dsp.window.close(), "Close window")
+bind(mod .. " + G", hl.dsp.group.toggle(), "Group / ungroup window (tabs)")
 
 -- Focus (universal so window mode can retarget)
 for _, step in ipairs({ { "ALT + TAB", true, "Next" }, { "ALT + SHIFT + TAB", false, "Previous" } }) do
@@ -97,6 +98,14 @@ hl.define_submap("window", function()
   bind("F", hl.dsp.window.fullscreen(), "Fullscreen (toggle)")
   bind("M", hl.dsp.window.fullscreen({ mode = "maximized" }), "Maximize (toggle)")
   bind("V", hl.dsp.window.float({ action = "toggle" }), "Float / tile window")
+  bind("G", hl.dsp.group.toggle(), "Group / ungroup window (tabs)")
+  bind("SHIFT + G", hl.dsp.window.move({ out_of_group = true }), "Remove window from group")
+  bind("bracketleft", hl.dsp.group.prev(), "Previous tab in group")
+  bind("bracketright", hl.dsp.group.next(), "Next tab in group")
+  for _, d in ipairs(hjkl) do
+    bind("ALT + " .. d[1], hl.dsp.window.move({ into_group = d[2] }),
+      "Move window into group " .. d[2], { repeating = true })
+  end
   local floated_for_pin = {}
   bind("P", function()
     local w = hl.get_active_window()

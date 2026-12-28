@@ -6,7 +6,7 @@ let
   gdrive = "${config.home.homeDirectory}/gdrive/**";
   ql = pkgs.writeShellApplication {
     name = "ql";
-    runtimeInputs = with pkgs; [ file imv zathura mpv ];
+    runtimeInputs = with pkgs; [ file imv sioyek mpv ];
     text = builtins.readFile ../scripts/ql.sh;
   };
 in
@@ -66,20 +66,6 @@ in
     enable = true;
     settings.options.background = theme.hex c.bg;
     settings.binds."<space>" = "quit";
-  };
-  programs.zathura = {
-    enable = true;
-    options = {
-      default-bg = c.bg;
-      statusbar-bg = c.bg;
-      inputbar-bg = c.bg;
-      completion-bg = c.bg;
-      recolor = true; # Ctrl+R toggles
-      recolor-keephue = true;
-      recolor-lightcolor = c.bg;
-      recolor-darkcolor = c.fg;
-    };
-    mappings."<Space>" = "quit";
   };
   programs.mpv = {
     enable = true;
