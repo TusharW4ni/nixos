@@ -18,13 +18,13 @@ in
       config = {
         type = "drive";
         scope = "drive";
-        client_id = "865497463494-j3etfft05q30c7ut6vajtsj0ug6cckot.apps.googleusercontent.com";
+        # No client_id: uses rclone's shared Google Drive client (our own
+        # OAuth client can't be published without a verified domain).
         use_trash = true;             # local rm -> Drive trash (30-day undo)
         export_formats = "link.html"; # Google Docs show up as links that open in the browser
         skip_dangling_shortcuts = true;
       };
       secrets = {
-        client_secret = secret "rclone-gdrive-client-secret";
         token = secret "rclone-gdrive-${acct}-token";
       };
       mounts."" = { # "" = all of My Drive
