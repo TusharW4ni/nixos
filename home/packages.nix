@@ -45,6 +45,7 @@
     playwright-test
 
     # --- Desktop & creative apps ---
+    stig # TUI for the Transmission daemon (modules/system/transmission.nix)
     obsidian
     (anki.withAddons [ ankiAddons.anki-connect ])
     freecad

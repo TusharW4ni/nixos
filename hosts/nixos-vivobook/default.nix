@@ -10,6 +10,9 @@
     ../../modules/system/memory.nix
     ../../modules/system/gdrive.nix
 
+    # Transmission daemon for stig (BitTorrent TUI)
+    ../../modules/system/transmission.nix
+
     # Hyprland desktop & peripherals
     ../../modules/desktop/session.nix
     ../../modules/desktop/fonts.nix
