@@ -169,18 +169,20 @@ bind("CTRL + ALT + V", hl.dsp.global("anomaly.hex:paste-last"), "Paste last dict
 
 -- Mac-style Chrome tab keys (Super as Cmd). Only combos no desktop bind uses:
 -- Super+1-9, [ ], C, L, R and N keep their desktop meaning in Chrome too.
-local function chrome(keys, mods, key, description)
+local function chrome(keys, mods, key, description, fallback)
   bind(keys, function()
     local w = hl.get_active_window()
     if w and w.class == "google-chrome" then
       hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = key }))
+    elseif fallback and w and w.group then
+      hl.dispatch(fallback)
     end
-  end, description .. " (Chrome)")
+  end, description .. " (Chrome or group)")
 end
 chrome(mod .. " + T", "CTRL", "T", "New tab")
 chrome(mod .. " + W", "CTRL", "W", "Close tab")
 chrome(mod .. " + SHIFT + T", "CTRL SHIFT", "T", "Reopen closed tab")
-chrome(mod .. " + ALT + H", "CTRL", "Page_Up", "Previous tab")
-chrome(mod .. " + ALT + L", "CTRL", "Page_Down", "Next tab")
+chrome(mod .. " + ALT + H", "CTRL", "Page_Up", "Previous tab", hl.dsp.group.prev())
+chrome(mod .. " + ALT + L", "CTRL", "Page_Down", "Next tab", hl.dsp.group.next())
 chrome(mod .. " + SHIFT + bracketleft", "CTRL", "Page_Up", "Previous tab")
 chrome(mod .. " + SHIFT + bracketright", "CTRL", "Page_Down", "Next tab")
