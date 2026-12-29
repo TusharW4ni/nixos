@@ -79,6 +79,12 @@ hl.config({
   },
   decoration = { rounding = 0 },
   group = {
+    col = {
+      border_active = "rgb(5c5c5c)",        -- colors.muted (idle active)
+      border_inactive = "rgb(000000)",      -- focused-only, same as background
+      border_locked_active = "rgb(f5a524)", -- colors.warn
+      border_locked_inactive = "rgb(5c5c5c)",
+    },
     groupbar = {
       font_family = "Atkinson Hyperlegible Next",
       font_size = 12,
@@ -129,7 +135,12 @@ local border = {
   sweep = { colors = { "rgb(5c5c5c)", "rgb(ffffff)", "rgb(5c5c5c)" }, angle = 45 },
 }
 local in_mode, settle = false, nil
-local function set_active_border(c) hl.config({ general = { col = { active_border = c } } }) end
+local function set_active_border(c)
+  hl.config({
+    general = { col = { active_border = c } },
+    group = { col = { border_active = c } },
+  })
+end
 
 hl.on("keybinds.submap", function(name)
   in_mode = name ~= ""
