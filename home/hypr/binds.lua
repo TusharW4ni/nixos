@@ -177,7 +177,7 @@ local function chrome(keys, mods, key, description, fallback)
     elseif fallback and w and w.group then
       hl.dispatch(fallback)
     end
-  end, description .. " (Chrome or group)")
+  end, description .. (fallback and " (Chrome or group)" or " (Chrome)"))
 end
 chrome(mod .. " + T", "CTRL", "T", "New tab")
 chrome(mod .. " + W", "CTRL", "W", "Close tab")
