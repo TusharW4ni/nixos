@@ -15,6 +15,7 @@ end
 -- Apps & windows
 bind(mod .. " + Q", run("ghostty"), "Terminal")
 bind(mod .. " + SPACE", run("vicinae toggle"), "Launcher (apps, calc, f files, v clipboard, c Claude)")
+bind("ALT + SPACE", run("switchblade --toggle"), "Switchblade launcher")
 bind(mod .. " + SHIFT + V", run("vicinae deeplink vicinae://launch/clipboard/history"), "Clipboard history")
 bind(mod .. " + C", hl.dsp.window.close(), "Close window")
 bind(mod .. " + G", hl.dsp.group.toggle(), "Group / ungroup window (tabs)")

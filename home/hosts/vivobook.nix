@@ -7,6 +7,7 @@
     ../desktop/waybar.nix
     ../desktop/notifications.nix
     ../desktop/vicinae.nix
+    ../desktop/switchblade.nix
     ../desktop/hub.nix
     ../desktop/power.nix
     ../desktop/yazi.nix
