@@ -346,6 +346,16 @@ calendar() {
   done
 }
 
+# ------------------------------------------------------------------ standup
+# Starts the same unit as the weekday timer (home/desktop/standup.nix).
+standup_now() {
+  if systemctl --user start --no-block standup; then
+    gum style --foreground 10 "drafting standup · a notification follows when it is emailed"; sleep 1.8
+  else
+    oops "could not start the standup unit"
+  fi
+}
+
 # Redraw the bar's service icons (home/waybar.nix, signal 10).
 refresh() { pkill -RTMIN+10 waybar || true; }
 
@@ -371,6 +381,7 @@ run() {
     drives) drives_menu ;;
     disk) disk_menu ;;
     calendar) calendar ;;
+    standup) standup_now ;;
     *) oops "unknown section: $1"; return 1 ;;
   esac
 }
@@ -384,6 +395,6 @@ if [[ $# -gt 0 ]]; then
   exit
 fi
 while c=$(pick "hub" wifi bluetooth audio displays brightness nightlight autolock power keys services \
-  tailscale syncthing docker gdrive drives disk); do
+  tailscale syncthing docker gdrive drives disk standup); do
   run "$c"
 done

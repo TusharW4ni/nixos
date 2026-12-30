@@ -11,6 +11,7 @@
     ../desktop/yazi.nix
     ../desktop/sioyek.nix
     ../desktop/rclone.nix
+    ../desktop/standup.nix
   ];
 
   # Polkit password prompts under Hyprland.

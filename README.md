@@ -24,6 +24,7 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 | **Hyprland keybinds & window/workspace modes** | `home/hypr/binds.lua` + `home/hypr/workspaces.lua` |
 | **Waybar modules & CSS** | `home/desktop/waybar.nix` + `home/desktop/waybar-style.nix` |
 | **Notifications & Quickshell banners/pane** | `home/desktop/notifications.nix` + `home/quickshell/{shell,Card}.qml` |
+| **Daily standup email** (weekday timer, `standup` CLI, hub entry) | `home/desktop/standup.nix` + `home/standup/standup.py` |
 | **Launcher (Vicinae) / Terminal (Ghostty) / Yazi** | `home/desktop/{vicinae,terminal,yazi}.nix` |
 | **Settings hub (Super+A) / idle, lock, nightlight** | `home/desktop/hub.nix` + `home/desktop/power.nix` + `home/hub/` |
 | **Desktop colors, fonts, cursor, Waybar RTMIN signals** | `lib/theme.nix` |
