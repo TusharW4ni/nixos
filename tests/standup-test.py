@@ -9,11 +9,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "home/standup"))
 sys.dont_write_bytecode = True
 import standup as s  # noqa: E402
 
-ME = "me@example.com"
-assert s.allowed_send({"to": [ME], "subject": "x", "htmlBody": "y"}, ME)
-for bad in ({}, {"to": []}, {"to": ME}, {"to": ["other@example.com"]}, {"to": [ME, "other@example.com"]},
-            {"to": [ME], "cc": ["o@example.com"]}, {"to": [ME], "bcc": ["o@example.com"]},
-            {"to": [ME], "draftId": "d1"}, {"to": [ME], "attachments": [{"content": "eA=="}]}):
+ME = "U0ME"
+assert s.allowed_send({"channel_id": ME, "message": "x"}, ME)
+for bad in ({}, {"channel_id": ""}, {"channel_id": "C0TEAM"}, {"channel_id": "U0OTHER"}, {"channel_id": [ME]},
+            {"channel_id": ME, "thread_ts": "1.2"}, {"channel_id": ME, "reply_broadcast": True},
+            {"channel_id": ME, "draft_id": "d1"}):
     assert not s.allowed_send(bad, ME), bad
 
 for now, want in (((2026, 12, 30, 10), "2026-12-29"),   # Wednesday

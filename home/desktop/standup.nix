@@ -1,4 +1,4 @@
-# Daily standup draft, emailed to me: `standup` CLI, weekday timer, and the unit the
+# Daily standup draft, sent to me as a Slack DM: `standup` CLI, weekday timer, and the unit the
 # settings hub (Super+A > standup) starts. Personal values: ~/.config/standup/config.json.
 { pkgs, ... }:
 let
@@ -9,7 +9,7 @@ let
   };
   notify = pkgs.writeShellScript "standup-notify" ''
     if [ "$SERVICE_RESULT" = success ]; then
-      ${pkgs.libnotify}/bin/notify-send -a Standup "Standup emailed" "Check your work inbox."
+      ${pkgs.libnotify}/bin/notify-send -a Standup "Standup ready" "It is in your Slack DM with yourself."
     else
       ${pkgs.libnotify}/bin/notify-send -a Standup -u critical "Standup failed" "journalctl --user -u standup"
     fi
@@ -19,7 +19,7 @@ in
   home.packages = [ standup ];
 
   systemd.user.services.standup = {
-    Unit.Description = "Draft and email the daily standup";
+    Unit.Description = "Draft the daily standup and send it as a Slack DM";
     Service = {
       Type = "oneshot";
       ExecStart = "${standup}/bin/standup";

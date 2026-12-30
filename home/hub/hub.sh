@@ -350,7 +350,7 @@ calendar() {
 # Starts the same unit as the weekday timer (home/desktop/standup.nix).
 standup_now() {
   if systemctl --user start --no-block standup; then
-    gum style --foreground 10 "drafting standup · a notification follows when it is emailed"; sleep 1.8
+    gum style --foreground 10 "drafting standup · a notification follows when it is in your Slack DM"; sleep 1.8
   else
     oops "could not start the standup unit"
   fi

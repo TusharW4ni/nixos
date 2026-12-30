@@ -1,8 +1,8 @@
-"""Draft the daily standup from GitHub, Claude Code sessions and Slack, and email it to me.
+"""Draft the daily standup from GitHub, Claude Code sessions and Slack, and DM it to me on Slack.
 
 standup           collect, draft and send
 standup --print   print the collected context only
-standup guard     PreToolUse hook: allow a Gmail send only when it goes to me alone
+standup guard     PreToolUse hook: allow a Slack send only when it is a DM to me
 
 Personal values live in ~/.config/standup/config.json, because this repo is public.
 """
@@ -19,7 +19,7 @@ HOME = pathlib.Path.home()
 CONFIG = HOME / ".config/standup/config.json"
 STATE = HOME / ".local/state/standup"
 CLAUDE = "/run/current-system/sw/bin/claude"
-SEND = "mcp__claude_ai_Gmail__send_message"
+SEND = "mcp__claude_ai_Slack__slack_send_message"
 SLACK = [f"mcp__claude_ai_Slack__slack_{t}" for t in (
     "read_channel", "read_thread", "search_public_and_private")]
 MAX_SESSIONS_CHARS = 60_000
@@ -50,20 +50,20 @@ def utc(moment):
 
 
 def allowed_send(args, me):
-    """True only for a new mail whose one recipient is me. A draftId would override `to`."""
-    return (args.get("to") == [me]
-            and not any(args.get(k) for k in ("cc", "bcc", "draftId", "attachments")))
+    """True only for a new message in my DM with myself."""
+    return (args.get("channel_id") == me
+            and not any(args.get(k) for k in ("thread_ts", "reply_broadcast", "draft_id")))
 
 
 def guard():
     # Only a valid send gets "allow"; on any crash the tool stays unapproved and is denied.
     call = json.load(sys.stdin)
-    me = json.loads(CONFIG.read_text())["email"]
+    me = json.loads(CONFIG.read_text())["slack_user"]
     ok = call.get("tool_name") == SEND and allowed_send(call.get("tool_input") or {}, me)
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "permissionDecision": "allow" if ok else "deny",
-        "permissionDecisionReason": "ok" if ok else f"Send one new mail to exactly [{me}], no cc, bcc, draftId or attachments.",
+        "permissionDecisionReason": "ok" if ok else f"Send one new message to channel_id {me}, no thread_ts, reply_broadcast or draft_id.",
     }}))
 
 
@@ -180,7 +180,7 @@ def attempt(name, collect, failed):
 
 
 def build_prompt(cfg, now, start, gh_text, session_text, failed):
-    return f"""Write my daily standup and email it to me. It is {now:%A %B %-d %Y, %H:%M %Z}.
+    return f"""Write my daily standup and send it to me as a Slack DM. It is {now:%A %B %-d %Y, %H:%M %Z}.
 The period is {start:%A %B %-d, %H:%M} until now.
 
 First read Slack with the slack tools:
@@ -198,10 +198,10 @@ Rules for the standup:
 - "Today" comes from open board items, unfinished sessions and what I said in Slack. Never invent a plan, a result or a blocker. If there is no blocker, write "No blockers."
 - Never include secrets, credentials, or customers' names or emails.
 
-Send it with {SEND}, once, as htmlBody using only p, b, ul and li: to ["{cfg['email']}"], subject "Standup, {now:%b %-d}", no cc, bcc, draftId or attachments. The body is the standup, ready to paste.
-After the standup add <hr> and a "Check before posting" list only if something needs my decision: a "Today" item you inferred, or sources that disagree. At most 4 short points.
-{"Start the email with one line saying these sources were unavailable: " + ", ".join(failed) + "." if failed else ""}
-If Slack could not be read, say so in the first line of the email and still send it.
+Send it with {SEND}, once, to channel_id {cfg['slack_user']}, with no thread_ts, reply_broadcast or draft_id. Use standard markdown: **bold** headings and "- " lists. Keep the whole message under 4500 characters. The message is the standup, ready to paste.
+After the standup add a --- line and a "Check before posting" list only if something needs my decision: a "Today" item you inferred, or sources that disagree. At most 4 short points.
+{"Start the message with one line saying these sources were unavailable: " + ", ".join(failed) + "." if failed else ""}
+If Slack could not be read, say so in the first line of the message and still send it.
 
 <github>
 {gh_text}
@@ -214,7 +214,7 @@ If Slack could not be read, say so in the first line of the email and still send
 
 
 def sent(stream):
-    """True if the stream shows a Gmail send that returned without an error."""
+    """True if the stream shows a Slack send that returned without an error."""
     calls = set()
     for line in stream.splitlines():
         try:
@@ -256,14 +256,14 @@ def main():
          "--tools", "ToolSearch", "--allowedTools", ",".join(["ToolSearch", *SLACK]),
          "--no-session-persistence", "--output-format", "stream-json", "--verbose"],
         input=prompt, capture_output=True, text=True, cwd=work, timeout=900,
-        # Without this the first request can leave before the Slack and Gmail connectors load.
+        # Without this the first request can leave before the Slack connector loads.
         env={**os.environ, "MCP_CONNECTION_NONBLOCKING": "0", "MCP_CONNECT_TIMEOUT_MS": "30000"})
     log = STATE / "last-run.jsonl"
     log.touch(mode=0o600)
     log.write_text(run.stdout + run.stderr)
     if not sent(run.stdout):
-        sys.exit(f"No email was sent (claude exit {run.returncode}). Log: {log}")
-    print("Standup emailed.")
+        sys.exit(f"No Slack message was sent (claude exit {run.returncode}). Log: {log}")
+    print("Standup sent to Slack.")
 
 
 if __name__ == "__main__":
