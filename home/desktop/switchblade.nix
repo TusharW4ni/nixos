@@ -1,4 +1,4 @@
-# Switchblade (Alt+Space): native launcher by Anomaly, next to Vicinae (Super+Space).
+# Switchblade (Super+Space): native launcher by Anomaly, next to Vicinae (Alt+Space).
 # Not in nixpkgs, so this repackages the release DEB. To bump: change version and
 # take the .deb digest from https://github.com/anomalyco/switchblade/releases.
 { pkgs, lib, theme, ... }:

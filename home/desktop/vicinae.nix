@@ -1,4 +1,4 @@
-# Super+Space launcher: apps, calculator, file search (f), clipboard
+# Alt+Space launcher: apps, calculator, file search (f), clipboard
 # history (v), and "ask Claude" (c <prompt>) in Chrome.
 { pkgs, lib, config, theme, ... }:
 let
