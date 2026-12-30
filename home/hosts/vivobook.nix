@@ -10,6 +10,7 @@
     ../desktop/hub.nix
     ../desktop/power.nix
     ../desktop/yazi.nix
+    ../desktop/obs.nix
     ../desktop/sioyek.nix
     ../desktop/rclone.nix
     ../desktop/standup.nix
