@@ -3,6 +3,7 @@
   imports = [
     ../desktop/hyprland.nix
     ../desktop/terminal.nix
+    ../desktop/terminal-browser.nix
     ../desktop/waybar.nix
     ../desktop/notifications.nix
     ../desktop/vicinae.nix

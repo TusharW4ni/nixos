@@ -1,9 +1,8 @@
 { pkgs, ... }: {
   # nix-ld provides a stand-in dynamic linker (/lib64/ld-linux-*) plus a
   # library search path, so prebuilt (non-Nix) dynamically-linked binaries
-  # run unpatched. Needed for things installed via upstream `curl | bash`
-  # scripts that ship their own ELF binaries — e.g. terminal-browser, an
-  # Electron app dropped into ~/.local/share/terminal-browser/app.
+  # run unpatched. Needed for things that ship their own ELF binaries — e.g.
+  # terminal-browser, an Electron app (home/desktop/terminal-browser.nix).
   programs.nix-ld = {
     enable = true;
 

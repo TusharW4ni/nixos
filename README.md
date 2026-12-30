@@ -26,6 +26,7 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 | **Notifications & Quickshell banners/pane** | `home/desktop/notifications.nix` + `home/quickshell/{shell,Card}.qml` |
 | **Daily standup Slack DM** (weekday timer, `standup` CLI, hub entry) | `home/desktop/standup.nix` + `home/standup/standup.py` |
 | **Launcher (Vicinae) / Terminal (Ghostty) / Yazi** | `home/desktop/{vicinae,terminal,yazi}.nix` |
+| **Browser inside Ghostty (`terminal-browser`)** | `home/desktop/terminal-browser.nix` |
 | **Settings hub (Super+A) / idle, lock, nightlight** | `home/desktop/hub.nix` + `home/desktop/power.nix` + `home/hub/` |
 | **Desktop colors, fonts, cursor, Waybar RTMIN signals** | `lib/theme.nix` |
 

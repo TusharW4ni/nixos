@@ -16,8 +16,12 @@
       window-padding-balance = true;
       window-padding-color = "background";
       confirm-close-surface = false;
-      # Ghostty's default ctrl+enter is toggle_fullscreen; hand it to apps (Claude, nvim).
-      keybind = [ "ctrl+enter=unbind" ];
+      # Hand these Ghostty defaults to the app in the terminal.
+      keybind = [
+        "ctrl+enter=unbind" # toggle_fullscreen; Claude, nvim
+        "ctrl+tab=unbind" # next_tab (still on ctrl+page_down); terminal-browser
+        "ctrl+shift+i=unbind" # inspector; terminal-browser devtools
+      ];
     };
   };
 }
