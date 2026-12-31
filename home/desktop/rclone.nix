@@ -53,11 +53,4 @@ in
       ExecStopPost = "-/run/wrappers/bin/fusermount3 -uz ${home}/gdrive/${acct}";
     };
   });
-
-  # nvim: overwrite files in place so saves keep the same Drive file (history,
-  # sharing), and keep backup files out of the synced folder.
-  programs.nixvim.opts = {
-    backupcopy = "yes";
-    backupdir = [ "${config.xdg.stateHome}/nvim/backup//" ];
-  };
 }

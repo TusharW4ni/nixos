@@ -18,8 +18,9 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 | **Bash aliases, PATH, fzf widgets, `?` Claude chat** | `home/shell/bash.nix` |
 | **Declarative user programs** (`git`, `gh`, `opencode`, `hex`, `direnv`, `atuin`) | `home/programs.nix` |
 | **Custom CLI scripts on PATH** (`nixos-switch`, `devices`, `scan`, `claude`) | `home/scripts.nix` + `home/scripts/` |
-| **Neovim options / keymaps / plugins / LSP** | `home/editor/{default,keymaps,plugins,lsp}.nix` |
-| **Neovim multiplexer UX** (terminals, windows, shell bridge) | `home/editor/mux.lua` + `home/editor/mux-helper.sh` |
+| **Neovim config** (plain Lua, applies without a rebuild) | `home/editor/lua/config/init.lua` |
+| **Neovim package** | `home/editor/default.nix` |
+| **Previous Nixvim config** (not imported, for reference) | `home/editor.bak/` |
 | **Hyprland look, monitors, autostart** | `home/hypr/main.lua` |
 | **Hyprland keybinds & window/workspace modes** | `home/hypr/binds.lua` + `home/hypr/workspaces.lua` |
 | **Waybar modules & CSS** | `home/desktop/waybar.nix` + `home/desktop/waybar-style.nix` |
@@ -55,7 +56,7 @@ nixos-config/
 │   ├── scripts.nix            # Custom PATH scripts (`nixos-switch`, `devices`, `scan`, `claude`)
 │   ├── hosts/                 # vivobook.nix (full desktop stack) & latitude.nix (headless)
 │   ├── shell/                 # bash.nix, omp.nix
-│   ├── editor/                # Nixvim split: default.nix, keymaps.nix, plugins.nix, lsp.nix, mux.{lua,sh}
+│   ├── editor/                # Neovim: default.nix (package), lua/ (config, linked live)
 │   ├── desktop/               # hyprland, terminal, waybar (+ waybar-style), notifications, vicinae, hub, power, yazi, rclone
 │   ├── hypr/                  # main.lua, workspaces.lua, binds.lua, hub.lua
 │   ├── quickshell/            # shell.qml, Card.qml
