@@ -2,7 +2,7 @@
 # Usage:
 #   nixos-switch                        # rebuild + switch current host, auto-commit & push
 #   nixos-switch --dry                  # dry-activate (preview service restarts, no commit)
-#   nixos-switch --diff                 # build + show store package diff vs /run/current-system
+#   nixos-switch -d, --diff             # build + show store package diff vs /run/current-system
 #   nixos-switch --host latitude7490    # target a specific flake host
 #   nixos-switch --no-commit            # switch without git commit/push
 #   nixos-switch -u [input...]          # bump named flake inputs (or all)
@@ -25,7 +25,7 @@ Usage: nixos-switch [options] [-- <nixos-rebuild args>]
 
   (no args)              Rebuild + switch current host, auto-commit & push
   --dry, --dry-activate  Preview service restarts without switching or committing
-  --diff                 Build + show store package diff vs /run/current-system
+  -d, --diff             Build + show store package diff vs /run/current-system
   --host <name>          Target a specific flake host (default: current hostname)
   --no-commit            Switch without git commit/push
   -u, --update [in...]   Bump named flake inputs (or all)
@@ -37,7 +37,7 @@ EOF
       HOST="$2"; shift 2 ;;
     --dry|--dry-activate)
       ACTION="dry-activate"; AUTO_COMMIT=0; shift ;;
-    --diff)
+    -d|--diff)
       ACTION="diff"; AUTO_COMMIT=0; shift ;;
     --no-commit)
       AUTO_COMMIT=0; shift ;;

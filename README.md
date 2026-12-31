@@ -93,7 +93,7 @@ nixos-config/
 ```bash
 ns                          # Rebuild + switch current host, auto-commit & push
 ns --dry                    # Dry-activate (preview service restarts, no commit)
-ns --diff                   # Build + show package diff vs /run/current-system
+ns -d, ns --diff            # Build + show package diff vs /run/current-system
 ns --no-commit              # Switch without committing/pushing to git
 ns --host latitude7490      # Explicitly target a host
 ```
