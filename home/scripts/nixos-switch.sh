@@ -62,8 +62,9 @@ fi
 
 if [ "$ACTION" = "diff" ]; then
   out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
-  nixos-rebuild build --flake "$CONFIG_DIR#$HOST" --out-link "$out/result" \
-    --log-format internal-json -v "${EXTRA_ARGS[@]}" |& nom --json
+  # nixos-rebuild has no --out-link; it drops ./result in the current directory.
+  (cd "$out" && nixos-rebuild build --flake "$CONFIG_DIR#$HOST" \
+    --log-format internal-json -v "${EXTRA_ARGS[@]}") |& nom --json
   nix store diff-closures /run/current-system "$out/result"
   exit 0
 fi
