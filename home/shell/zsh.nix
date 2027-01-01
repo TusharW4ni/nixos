@@ -17,6 +17,8 @@ in
   programs.zsh = {
     enable = true;
     defaultKeymap = "emacs"; # EDITOR=nvim makes zsh pick vi keys otherwise
+    autosuggestion.enable = true; # Right / End accepts
+    syntaxHighlighting.enable = true;
 
     shellAliases = {
       ns = "nixos-switch";
@@ -91,6 +93,8 @@ in
         local -a sess
         recent=$(fc -ln -5 2>/dev/null | tr '\n' ';')
         print -sr -- "$line"
+        POSTDISPLAY= # drop the ghost suggestion, or it stays as if typed
+        zle -R
         zle -I # keep the typed line on screen, print below it
         BUFFER=
         q=''${line#\?}
