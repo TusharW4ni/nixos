@@ -94,7 +94,7 @@
   programs.atuin = {
     enable = true;
     settings.update_check = false;
-    # atuin 18.21 binds "?" to Atuin AI, which collides with `_llm_enter` in home/shell/bash.nix.
+    # atuin 18.21 binds "?" to Atuin AI, which collides with `_llm_enter` in home/shell/zsh.nix.
     flags = [ "--disable-ai" ];
   };
 

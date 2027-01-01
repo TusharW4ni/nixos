@@ -1,4 +1,4 @@
-# Interactive Bash configuration: aliases, PATH guards, helper functions,
+# Interactive Zsh configuration: aliases, PATH guards, helper functions,
 # fzf completion/directory widgets, and inline `? question` Claude terminal chat.
 { pkgs, ... }:
 let
@@ -10,10 +10,14 @@ let
   };
 in
 {
-  programs.bash = {
-    enable = true;
+  # Not the login shell, but it writes ~/.profile, which greetd sources to give
+  # Hyprland home.sessionVariables and home.sessionPath.
+  programs.bash.enable = true;
 
-    # Written AFTER bash's interactive guard so PATH is ready.
+  programs.zsh = {
+    enable = true;
+    defaultKeymap = "emacs"; # EDITOR=nvim makes zsh pick vi keys otherwise
+
     shellAliases = {
       ns = "nixos-switch";
       c = "claude --permission-mode auto";
@@ -29,7 +33,14 @@ in
       ava-cw = "cd ~/w/app.avagolf.com && cw";
     };
 
-    initExtra = ''
+    initContent = ''
+      # /etc/zshrc bound Home/End/Delete before defaultKeymap switched keymaps; redo.
+      . /etc/zinputrc
+
+      # Same as bash: allow pasted `# comments`, pass unmatched globs through.
+      setopt interactive_comments no_nomatch
+      PROMPT=$'\n%B%F{green}[%n@%m:%~]$%f%b '
+
       # Ensure imperative bin dirs are on PATH in interactive non-login shells too
       # (home.sessionPath only runs once per login session via hm-session-vars.sh).
       for _dir in "$HOME/.bun/bin" "$HOME/.local/bin"; do
@@ -69,31 +80,30 @@ in
         fi
       }
 
-      # "? question" + Enter: stream a Claude Code chat reply inline in bash.
+      # "? question" + Enter: stream a Claude Code chat reply inline in zsh.
       # Bare "?" starts a new session; "?/model <name>" switches model mid-chat.
       _llm_enter() {
-        if [[ $READLINE_LINE != '?'* ]]; then
-          bind '"\C-x\C-m": accept-line'
+        if [[ $BUFFER != '?'* ]]; then
+          zle accept-line
           return
         fi
-        bind '"\C-x\C-m": redraw-current-line'
-        local line=$READLINE_LINE q sess p
-        READLINE_LINE= READLINE_POINT=0
-        history -s "$line"
-        p=''${PS1@P}
-        p=''${p##*$'\n'}
-        printf '%s%s\n' "''${p//[$'\001\002']/}" "$line"
-        q=''${line#?}
+        local line=$BUFFER q recent
+        local -a sess
+        recent=$(fc -ln -5 2>/dev/null | tr '\n' ';')
+        print -sr -- "$line"
+        zle -I # keep the typed line on screen, print below it
+        BUFFER=
+        q=''${line#\?}
         q=''${q#"''${q%%[! ]*}"}
         if [ -z "$q" ]; then
           _llm_sid=
-          printf '\e[2m· new chat\e[0m\n\n'
+          printf '\e[2m· new chat\e[0m\n'
           return
         fi
         if [[ $q == /model* ]]; then
           q=''${q#/model}; q=''${q// /}
           [ -n "$q" ] && _llm_model=$q
-          printf '\e[2m· model: %s\e[0m\n\n' "''${_llm_model:-haiku}"
+          printf '\e[2m· model: %s\e[0m\n' "''${_llm_model:-haiku}"
           return
         fi
         if [ -n "$_llm_sid" ]; then
@@ -118,36 +128,34 @@ in
         printf '\e[2m· starting (%s)\e[0m\n' "''${_llm_model:-haiku}"
         /run/current-system/sw/bin/claude -p --model "''${_llm_model:-haiku}" --permission-mode auto \
           "''${sess[@]}" --output-format stream-json --verbose --include-partial-messages \
-          --append-system-prompt "You are chatting with the user in their bash terminal. Replies print as plain text: be concise, no markdown headers or tables. Recent shell history: $(history 6 | head -5 | cut -c8- | tr '\n' ';')" \
-          "$q" 2>/dev/null | jq -j --unbuffered "$filter"
-        [ "''${PIPESTATUS[0]}" = 0 ] || printf '\e[31m· claude failed (bare ? = new chat)\e[0m\n'
-        echo
+          --append-system-prompt "You are chatting with the user in their zsh terminal. Replies print as plain text: be concise, no markdown headers or tables. Recent shell history: $recent" \
+          "$q" </dev/null 2>/dev/null | jq -j --unbuffered "$filter"
+        [ "''${pipestatus[1]}" = 0 ] || printf '\e[31m· claude failed (bare ? = new chat)\e[0m\n'
       }
-      bind -x '"\C-x\C-g": _llm_enter'
-      bind '"\C-m": "\C-x\C-g\C-x\C-m"'
+      zle -N _llm_enter
+      bindkey '^M' _llm_enter
 
-      # Tab -> fzf picker over bash completions.
-      source ${fzfTabCompletion}/bash/fzf-bash-completion.sh
-      bind -x '"\t": fzf_bash_completion'
+      # Tab -> fzf picker over zsh completions.
+      source ${fzfTabCompletion}/zsh/fzf-zsh-completion.sh
+      bindkey '^I' fzf_completion
 
       # Ctrl-F -> fzf directory picker below $PWD (or below token before cursor).
       _fzf_dir() {
-        local left=''${READLINE_LINE:0:READLINE_POINT} tok base d
+        local left=$LBUFFER tok base d
         tok=''${left##*[[:space:]]}
         base=''${tok/#\~/$HOME}
         if [[ -n $tok && -d $base ]]; then
-          left=''${left:0:''${#left}-''${#tok}}
+          left=''${left%"$tok"}
           [[ $tok == */ ]] || tok+=/
         else
           tok= base=.
         fi
-        d=$(fd --type d --hidden --exclude .git --base-directory "$base" | fzf --height 40% --reverse) || return
-        printf -v d '%q' "$d"
-        d=$tok$d
-        READLINE_LINE=$left$d''${READLINE_LINE:READLINE_POINT}
-        READLINE_POINT=$((''${#left} + ''${#d}))
+        d=$(fd --type d --hidden --exclude .git --base-directory "$base" | fzf --height 40% --reverse) &&
+          LBUFFER=$left$tok''${(q)d}
+        zle reset-prompt
       }
-      bind -x '"\C-f": _fzf_dir'
+      zle -N _fzf_dir
+      bindkey '^F' _fzf_dir
     '';
   };
 }

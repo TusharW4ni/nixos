@@ -5,7 +5,7 @@
     ./packages.nix
     ./programs.nix
     ./scripts.nix
-    ./shell/bash.nix
+    ./shell/zsh.nix
     ./shell/omp.nix
     ./editor
   ];

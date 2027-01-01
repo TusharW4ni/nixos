@@ -9,7 +9,7 @@
     ripgrep
     fd
     lsof
-    fzf # also used by Tab/Ctrl-F widgets in home/shell/bash.nix
+    fzf # also used by Tab/Ctrl-F widgets in home/shell/zsh.nix
     unzip
     img2pdf # lossless PNG/JPEG -> PDF
     timg

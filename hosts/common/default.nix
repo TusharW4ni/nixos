@@ -15,9 +15,14 @@
     ../../modules/system/nix-ld.nix
   ];
 
+  programs.zsh = {
+    enable = true;
+    enableGlobalCompInit = false; # Home Manager runs compinit; twice adds ~0.4 s per shell
+  };
   users.users.tushar = {
     isNormalUser = true;
     description = "tushar";
+    shell = pkgs.zsh; # configured in home/shell/zsh.nix
     extraGroups = [ "networkmanager" "wheel" "docker" "dialout" ];
 
     # Decrypted from secrets/tushar-pw.age into /run/agenix/tushar-pw at

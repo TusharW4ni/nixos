@@ -15,7 +15,7 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 | **Host-specific OS config & modules** | `hosts/nixos-vivobook/default.nix` or `hosts/latitude7490/default.nix` |
 | **Shared OS modules** (boot, audio, networking, secrets, docker, …) | `modules/system/` |
 | **Desktop OS modules** (Hyprland, fonts, greetd, steam, wivrn, displaylink) | `modules/desktop/` |
-| **Bash aliases, PATH, fzf widgets, `?` Claude chat** | `home/shell/bash.nix` |
+| **Zsh aliases, PATH, fzf widgets, `?` Claude chat** | `home/shell/zsh.nix` |
 | **Declarative user programs** (`git`, `gh`, `opencode`, `hex`, `direnv`, `atuin`) | `home/programs.nix` |
 | **Custom CLI scripts on PATH** (`nixos-switch`, `devices`, `scan`, `claude`) | `home/scripts.nix` + `home/scripts/` |
 | **Neovim config** (plain Lua, applies without a rebuild) | `home/editor/lua/config/init.lua` |
@@ -55,7 +55,7 @@ nixos-config/
 │   ├── programs.nix           # git, gh, lazygit, opencode, hex, direnv, atuin, claude.slice
 │   ├── scripts.nix            # Custom PATH scripts (`nixos-switch`, `devices`, `scan`, `claude`)
 │   ├── hosts/                 # vivobook.nix (full desktop stack) & latitude.nix (headless)
-│   ├── shell/                 # bash.nix, omp.nix
+│   ├── shell/                 # zsh.nix, omp.nix
 │   ├── editor/                # Neovim: default.nix (package), lua/ (config, linked live)
 │   ├── desktop/               # hyprland, terminal, waybar (+ waybar-style), notifications, vicinae, hub, power, yazi, rclone
 │   ├── hypr/                  # main.lua, workspaces.lua, binds.lua, hub.lua
