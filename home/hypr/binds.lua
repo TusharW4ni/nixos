@@ -45,8 +45,8 @@ for n = 0, 9 do
   end
 end
 bind(mod .. " + TAB", hl.dsp.focus({ workspace = "previous" }), "Previous workspace (toggle)")
-bind(mod .. " + bracketleft", ws.cycle(-1), "Previous workspace in the line (all open, left monitor first)")
-bind(mod .. " + bracketright", ws.cycle(1), "Next workspace in the line (all open, left monitor first)")
+bind(mod .. " + bracketleft", ws.cycle(-1), "Previous workspace in the line (all open, left monitor first, loops)")
+bind(mod .. " + bracketright", ws.cycle(1), "Next workspace in the line (all open, left monitor first, loops)")
 hl.gesture({ fingers = 4, direction = "left", action = ws.cycle(-1) })
 hl.gesture({ fingers = 4, direction = "right", action = ws.cycle(1) })
 

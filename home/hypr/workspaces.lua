@@ -28,7 +28,8 @@ function M.window_to_group(n)
 end
 
 -- Every open workspace sorted left-to-right by monitor, then by id.
-function M.open_neighbor(step)
+-- With wrap, stepping past either end lands on the other one.
+function M.open_neighbor(step, wrap)
   local cur = hl.get_active_workspace()
   if not cur or cur.id < 1 then return end
   local line = {}
@@ -39,13 +40,16 @@ function M.open_neighbor(step)
   end
   table.sort(line, function(a, b) return a.x ~= b.x and a.x < b.x or a.x == b.x and a.id < b.id end)
   for i, ws in ipairs(line) do
-    if ws.id == cur.id then return line[i + step] and line[i + step].id end
+    if ws.id == cur.id then
+      local to = line[wrap and (i + step - 1) % #line + 1 or i + step]
+      return to and to.id
+    end
   end
 end
 
 function M.cycle(step)
   return function()
-    local id = M.open_neighbor(step)
+    local id = M.open_neighbor(step, true)
     if id then hl.dispatch(hl.dsp.focus({ workspace = id })) end
   end
 end
