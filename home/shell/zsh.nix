@@ -1,6 +1,6 @@
 # Interactive Zsh configuration: aliases, PATH guards, helper functions,
 # fzf completion/directory widgets, and inline `? question` Claude terminal chat.
-{ pkgs, ... }:
+{ pkgs, theme, ... }:
 let
   fzfTabCompletion = pkgs.fetchFromGitHub {
     owner = "lincheney";
@@ -41,7 +41,15 @@ in
 
       # Same as bash: allow pasted `# comments`, pass unmatched globs through.
       setopt interactive_comments no_nomatch
-      PROMPT=$'\n%B%F{green}[%n@%m:%~]$%f%b '
+
+      # Prompt: amber ❯ (red after a failure); path and git branch on the right,
+      # plus the hostname over SSH.
+      autoload -Uz vcs_info add-zsh-hook
+      add-zsh-hook precmd vcs_info
+      zstyle ':vcs_info:git:*' formats ' %b'
+      setopt prompt_subst
+      PROMPT='%(?.%F{${theme.colors.warn}}.%F{${theme.colors.crit}})❯%f '
+      RPROMPT='%F{${theme.colors.fgMuted}}''${SSH_CONNECTION:+%m }%F{${theme.colors.fg}}%~%F{${theme.colors.fgMuted}}''${vcs_info_msg_0_}%f'
 
       # Ensure imperative bin dirs are on PATH in interactive non-login shells too
       # (home.sessionPath only runs once per login session via hm-session-vars.sh).
