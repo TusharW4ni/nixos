@@ -10,6 +10,11 @@
         main = {
           capslock = "overload(control, esc)";
         };
+        # Both Shifts together = real Caps Lock.
+        shift = {
+          leftshift = "capslock";
+          rightshift = "capslock";
+        };
       };
     };
   };
