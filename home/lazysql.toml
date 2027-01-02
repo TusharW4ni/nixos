@@ -1,0 +1,31 @@
+# Passwords are fetched at connect time; none are stored here.
+# `unshare ... --kill-child` makes the SSM plugin die with lazysql. Without it the
+# plugin outlives its parent and keeps the tunnel open.
+# Timeout = seconds until a command prints its first line (AWS lookups take ~4s).
+
+[[database]]
+Name = 'ava local'
+Provider = 'mysql'
+URL = 'mysql://root:${pw}@127.0.0.1:3306/ava'
+Commands = [
+  { Command = '''. ~/w/app.avagolf.com/.env; printf %s "$DATABASE_PASSWORD" | jq -sRj @uri''', SaveOutputTo = 'pw' },
+]
+
+[[database]]
+Name = 'ava stage'
+Provider = 'mysql'
+URL = 'mysql://avagolf:${pw}@127.0.0.1:${port}/ava?tls=skip-verify'
+Commands = [
+  { Command = '''unset AWS_ENDPOINT_URL; aws ssm get-parameter --name /ava-golf/stage/secrets/DATABASE_PASSWORD --with-decryption --query Parameter.Value --output text --profile ava-stage --region us-east-2 | jq -rRj @uri''', SaveOutputTo = 'pw', Timeout = 30 },
+  { Command = '''AWS_PROFILE=ava-stage LOCAL_PORT=${port} exec unshare --user --map-current-user --pid --fork --kill-child ~/w/app.avagolf.com/scripts/db-tunnel.sh stage writer''', WaitForPort = '${port}', Timeout = 30 },
+]
+
+[[database]]
+Name = 'ava prod (reader)'
+Provider = 'mysql'
+URL = 'mysql://avagolf:${pw}@127.0.0.1:${port}/ava?tls=skip-verify'
+ReadOnly = true
+Commands = [
+  { Command = '''unset AWS_ENDPOINT_URL; aws ssm get-parameter --name /ava-golf/prod/secrets/DATABASE_PASSWORD --with-decryption --query Parameter.Value --output text --profile ava --region us-east-2 | jq -rRj @uri''', SaveOutputTo = 'pw', Timeout = 30 },
+  { Command = '''AWS_PROFILE=ava LOCAL_PORT=${port} exec unshare --user --map-current-user --pid --fork --kill-child ~/w/app.avagolf.com/scripts/db-tunnel.sh prod reader''', WaitForPort = '${port}', Timeout = 30 },
+]

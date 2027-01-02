@@ -4,6 +4,9 @@
   imports = [ inputs.hex.homeManagerModules.default ];
 
   xdg.configFile."herdr/config.toml".source = ./herdr.toml;
+
+  # Read-only symlink: add connections here, not in the lazysql UI.
+  xdg.configFile."lazysql/config.toml".source = ./lazysql.toml;
   # herdr-core (Herdr app's runtime): after a reboot, lost terminals come back
   # as shells; show the lost program's last screen above the new shell.
   xdg.configFile."herdr-core/config.toml".text = ''
