@@ -170,15 +170,19 @@ bind("CTRL + ALT + V", hl.dsp.global("anomaly.hex:paste-last"), "Paste last dict
 
 -- Mac-style Chrome tab keys (Super as Cmd). Only combos no desktop bind uses:
 -- Super+1-9, [ ], C, L, R and N keep their desktop meaning in Chrome too.
+-- Tab switching (Ctrl+Page_Up/Down) is the same key in Ghostty, so it works there too,
+-- except that a grouped Ghostty window switches group members on keys with a fallback.
 local function chrome(keys, mods, key, description, fallback)
+  local switch = key == "Page_Up" or key == "Page_Down"
   bind(keys, function()
     local w = hl.get_active_window()
-    if w and w.class == "google-chrome" then
+    local ghostty = switch and w and w.class == "com.mitchellh.ghostty" and not (fallback and w.group)
+    if w and (w.class == "google-chrome" or ghostty) then
       hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = key }))
     elseif fallback and w and w.group then
       hl.dispatch(fallback)
     end
-  end, description .. (fallback and " (Chrome or group)" or " (Chrome)"))
+  end, description .. " (Chrome" .. (switch and ", Ghostty" or "") .. (fallback and ", group" or "") .. ")")
 end
 chrome(mod .. " + T", "CTRL", "T", "New tab")
 chrome(mod .. " + W", "CTRL", "W", "Close tab")
