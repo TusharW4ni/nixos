@@ -170,24 +170,26 @@ bind("CTRL + ALT + V", hl.dsp.global("anomaly.hex:paste-last"), "Paste last dict
 
 -- Mac-style Chrome tab keys (Super as Cmd). Only combos no desktop bind uses:
 -- Super+1-9, [ ], C, L, R and N keep their desktop meaning in Chrome too.
--- Tab switching (Ctrl+Page_Up/Down) is the same key in Ghostty, so it works there too,
--- except that a grouped Ghostty window switches group members on keys with a fallback.
-local function chrome(keys, mods, key, description, fallback)
-  local switch = key == "Page_Up" or key == "Page_Down"
+-- `ghostty` holds the mods for the same action in Ghostty, if it has one. A grouped
+-- Ghostty window switches group members instead on keys with a `group` action.
+local function chrome(keys, mods, key, description, opts)
+  local ghostty, group = opts and opts.ghostty, opts and opts.group
   bind(keys, function()
     local w = hl.get_active_window()
-    local ghostty = switch and w and w.class == "com.mitchellh.ghostty" and not (fallback and w.group)
-    if w and (w.class == "google-chrome" or ghostty) then
+    if not w then return end
+    if w.class == "google-chrome" then
       hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = key }))
-    elseif fallback and w and w.group then
-      hl.dispatch(fallback)
+    elseif group and w.group then
+      hl.dispatch(group)
+    elseif ghostty and w.class == "com.mitchellh.ghostty" then
+      hl.dispatch(hl.dsp.send_shortcut({ mods = ghostty, key = key }))
     end
-  end, description .. " (Chrome" .. (switch and ", Ghostty" or "") .. (fallback and ", group" or "") .. ")")
+  end, description .. " (Chrome" .. (ghostty and ", Ghostty" or "") .. (group and ", group" or "") .. ")")
 end
-chrome(mod .. " + T", "CTRL", "T", "New tab")
-chrome(mod .. " + W", "CTRL", "W", "Close tab")
+chrome(mod .. " + T", "CTRL", "T", "New tab", { ghostty = "CTRL SHIFT" })
+chrome(mod .. " + W", "CTRL", "W", "Close tab", { ghostty = "CTRL SHIFT" })
 chrome(mod .. " + SHIFT + T", "CTRL SHIFT", "T", "Reopen closed tab")
-chrome(mod .. " + ALT + H", "CTRL", "Page_Up", "Previous tab", hl.dsp.group.prev())
-chrome(mod .. " + ALT + L", "CTRL", "Page_Down", "Next tab", hl.dsp.group.next())
-chrome(mod .. " + SHIFT + bracketleft", "CTRL", "Page_Up", "Previous tab")
-chrome(mod .. " + SHIFT + bracketright", "CTRL", "Page_Down", "Next tab")
+chrome(mod .. " + ALT + H", "CTRL", "Page_Up", "Previous tab", { ghostty = "CTRL", group = hl.dsp.group.prev() })
+chrome(mod .. " + ALT + L", "CTRL", "Page_Down", "Next tab", { ghostty = "CTRL", group = hl.dsp.group.next() })
+chrome(mod .. " + SHIFT + bracketleft", "CTRL", "Page_Up", "Previous tab", { ghostty = "CTRL" })
+chrome(mod .. " + SHIFT + bracketright", "CTRL", "Page_Down", "Next tab", { ghostty = "CTRL" })
