@@ -43,13 +43,25 @@ in
       setopt interactive_comments no_nomatch
 
       # Prompt: amber ❯ (red after a failure); path and git branch on the right,
-      # plus the hostname over SSH.
+      # plus the hostname over SSH. In a linked worktree the path is the main
+      # checkout's, followed by ⑂<worktree>: the real one is too long to fit.
       autoload -Uz vcs_info add-zsh-hook
       add-zsh-hook precmd vcs_info
       zstyle ':vcs_info:git:*' formats ' %b'
+      _prompt_path() {
+        local -a g # toplevel, git dir, common git dir, path below toplevel
+        local p
+        _prompt_path='%~'
+        g=("''${(@f)$(git rev-parse --path-format=absolute --show-toplevel --git-dir --git-common-dir --show-prefix 2>/dev/null)}")
+        [[ $g[2] == "$g[3]" ]] && return
+        p=''${g[3]:h}/$g[4]
+        p="''${(D)p%/} ⑂''${g[1]:t}"
+        _prompt_path=''${p//\%/%%}
+      }
+      add-zsh-hook precmd _prompt_path
       setopt prompt_subst
       PROMPT='%(?.%F{${theme.colors.warn}}.%F{${theme.colors.crit}})❯%f '
-      RPROMPT='%F{${theme.colors.fgMuted}}''${SSH_CONNECTION:+%m }%F{${theme.colors.fg}}%~%F{${theme.colors.fgMuted}}''${vcs_info_msg_0_}%f'
+      RPROMPT='%F{${theme.colors.fgMuted}}''${SSH_CONNECTION:+%m }%F{${theme.colors.fg}}''${_prompt_path}%F{${theme.colors.fgMuted}}''${vcs_info_msg_0_}%f'
 
       # Ensure imperative bin dirs are on PATH in interactive non-login shells too
       # (home.sessionPath only runs once per login session via hm-session-vars.sh).
