@@ -24,6 +24,7 @@
     bc
     sqlite
     mariadb.client # `mysql`
+    lazysql # DB TUI (postgres/mysql/sqlite); connections in ~/.config/lazysql
     dnsutils       # dig, nslookup
     psmisc         # killall, fuser, pstree
     usbutils       # lsusb
