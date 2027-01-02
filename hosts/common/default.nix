@@ -13,6 +13,7 @@
     ../../modules/system/docker.nix
     ../../modules/system/syncthing.nix
     ../../modules/system/nix-ld.nix
+    ../../modules/system/claude-code.nix
   ];
 
   programs.zsh = {

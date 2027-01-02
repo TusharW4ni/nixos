@@ -29,6 +29,7 @@ Declarative NixOS + Home Manager flake for **`nixos-vivobook`** (daily-driver Hy
 | **Main launcher (Switchblade, Super+Space)** | `home/desktop/switchblade.nix` |
 | **Second launcher (Vicinae, Alt+Space) / Terminal (Ghostty) / Yazi** | `home/desktop/{vicinae,terminal,yazi}.nix` |
 | **Browser inside Ghostty (`terminal-browser`)** | `home/desktop/terminal-browser.nix` |
+| **Claude Code system hooks** (herdr reopens Claude panes after a reboot) | `modules/system/claude-code.nix` + `home/scripts/claude-herdr-resume.py` |
 | **OBS Studio (recording defaults)** | `home/desktop/obs.nix` |
 | **Settings hub (Super+A) / idle, lock, nightlight** | `home/desktop/hub.nix` + `home/desktop/power.nix` + `home/hub/` |
 | **Desktop colors, fonts, cursor, Waybar RTMIN signals** | `lib/theme.nix` |
